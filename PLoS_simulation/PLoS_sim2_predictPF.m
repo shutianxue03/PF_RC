@@ -1,0 +1,168 @@
+function PLoS_sim2_predictPF(subjIdx)
+%PLoS_sim2_predictPF  Predict psychometric functions for each observer x
+% location from the fitted NOM (template + internal noise + criterion),
+% and run validation checks against the observer's real data.
+%
+% For each observer x location x resampling iteration (cfg.nIterUse drawn
+% from the 1000 saved iterations), and for each model variant in cfg.conds:
+%   DV = template(:)' * energy / DV_scaleFactor        (as in compDV_A12)
+%   -> expected pHit(c), pFA, d'(c), 2AFC pC(c)          (plos_predictPF)
+%   -> Weibull fit to 2AFC pC(c): alpha, beta           (plos_fitWeibull)
+%   -> transducer exponent k from log d' vs log c
+%
+% Validation (per observer x location):
+%   V1: simulated vs real mean channel energy, signal absent and present
+%   V2: std of reconstructed real DVs vs saved DV_scaleFactor
+%   V3: predicted d' at the observer's contrast vs observed d'
+%
+% Usage: PLoS_sim2_predictPF            % all observers
+%        PLoS_sim2_predictPF(3)         % observer #3 only (for batch runs)
+% Output: Outputs/PLoS_PFsim_<subj>.mat (one per observer)
+
+cfg = PLoS_settings();
+addpath(genpath(cfg.codesDir));
+addpath(fullfile(cfg.simDir, 'fxn'));
+if nargin < 1 || isempty(subjIdx), subjIdx = 1:numel(cfg.subjList); end
+
+B = load(fullfile(cfg.outDir, 'PLoS_energyBank.mat'), 'E_abs', 'E_prs', 'E_prs_clean', 'cst', 'fracClip_mean');
+cst = B.cst(:)'; nC = numel(cst);
+[~, nT, nChan] = size(B.E_prs);
+Eabs   = double(B.E_abs);                                % nT x nChan
+Eprs   = double(reshape(B.E_prs, nC*nT, nChan));         % (nC*nT) x nChan
+EprsCl = double(reshape(B.E_prs_clean, nC*nT, nChan));
+
+% Fixed random pairings for 2AFC (common across observers / conditions)
+rs = RandStream('Threefry', 'Seed', cfg.seed + 1);
+pairIdx = randi(rs, nT, nT, cfg.nPairings2AFC);
+
+nCond = numel(cfg.conds);
+nL = numel(cfg.locs);
+nIt = cfg.nIterUse;
+nIterTot = cfg.nIter * numel(cfg.jobs);
+
+for iS = subjIdx
+    subj = cfg.subjList{iS};
+    fprintf('\n%s: === %s ===\n', datetime('now'), subj);
+
+    % Real data (for validation)
+    fOOD = fullfile(cfg.dataOOD, sprintf('%s%d', subj, cfg.nblocks(iS)));
+    D = load(fullfile(fOOD, sprintf('%s_behavMeas.mat', subj)), 'dataMatrix'); D = D.dataMatrix;
+    R = load(fullfile(fOOD, sprintf('%s_energy_T_19_19.mat', subj)), 'e3D_target_allT');
+    Ereal = reshape(R.e3D_target_allT, size(R.e3D_target_allT, 1), []); clear R
+
+    res = struct();
+    res.subj = subj; res.cst = cst; res.conds = cfg.conds; res.locs = cfg.locs;
+    res.alpha  = nan(nCond, nL, nIt);
+    res.beta   = nan(nCond, nL, nIt);
+    res.fitOK  = false(nCond, nL, nIt);
+    res.kPow   = nan(nCond, nL, nIt);
+    res.pC2AFC = nan(nCond, nL, nIt, nC);
+    res.dprime = nan(nCond, nL, nIt, nC);
+    res.pFA    = nan(nCond, nL, nIt);
+    res.params = nan(nL, nIt, 4);
+    res.cstSubj = nan(1, nL);
+    res.dprimeObs = nan(nL, nIt);
+    res.dprimePredAtCst = nan(nL, nIt);
+    res.val.corrEabs = nan(1, nL);  res.val.ratioEabs = nan(1, nL);
+    res.val.corrEprs = nan(1, nL);  res.val.ratioEprs = nan(1, nL);
+    res.val.scaleRatio = nan(nL, nIt);
+    res.val.meanE = cell(1, nL);
+
+    for iL = 1:nL
+        L = cfg.locs(iL);
+        fNOM = fullfile(cfg.dataNOM, subj, sprintf('L%d', L));
+
+        % --- Gather the 1000 iterations across jobs
+        tmpl = nan(nIterTot, nChan); scl = nan(nIterTot, 1);
+        prm = nan(nIterTot, 4); dObs = nan(nIterTot, 1);
+        tmplIdeal = [];
+        for j = cfg.jobs
+            idx = (j-1)*cfg.nIter + (1:cfg.nIter);
+            A = load(fullfile(fNOM, sprintf('n%d_J%d_A%d_compDV.mat', cfg.nIter, j, cfg.iModelA)), ...
+                'template_tmpl_allIter', 'data_train_allIter', 'data_metrics_allIter', 'template_ideal');
+            P = load(fullfile(fNOM, sprintf('n%d_J%d_A%dB%d.mat', cfg.nIter, j, cfg.iModelA, cfg.iModelB)), 'params_est_allIter');
+            tmpl(idx, :) = reshape(A.template_tmpl_allIter, cfg.nIter, []);
+            scl(idx) = cellfun(@(d) d.DV_scaleFactor, A.data_train_allIter);
+            prm(idx, :) = P.params_est_allIter;
+            dObs(idx) = A.data_metrics_allIter(:, 1, 1); % full dataset, d'
+            if isempty(tmplIdeal), tmplIdeal = A.template_ideal(:); end
+        end
+        rsIt = RandStream('Threefry', 'Seed', cfg.seed + 100*iS + L);
+        itUse = sort(randperm(rsIt, nIterTot, nIt));
+
+        % --- Observer's contrast and real trials at this location
+        inL = D(:, 5) == L;
+        isPRS = D(:, 6) == 1;
+        cSubj = mean(D(inL & isPRS, 11));
+        res.cstSubj(iL) = cSubj;
+
+        % V1: energy validation
+        mAbsReal = mean(Ereal(inL & ~isPRS, :), 1);
+        mPrsReal = mean(Ereal(inL & isPRS, :), 1);
+        mAbsSim = mean(Eabs, 1);
+        mPrsGrid = squeeze(mean(B.E_prs, 2));                      % nC x nChan
+        mPrsSim = interp1(log(cst), double(mPrsGrid), log(cSubj));  % 1 x nChan
+        res.val.corrEabs(iL)  = corr(mAbsReal(:), mAbsSim(:));
+        res.val.ratioEabs(iL) = mean(mAbsSim) / mean(mAbsReal);
+        res.val.corrEprs(iL)  = corr(mPrsReal(:) - mAbsReal(:), mPrsSim(:) - mAbsSim(:));
+        res.val.ratioEprs(iL) = mean(mPrsSim - mAbsSim) / mean(mPrsReal - mAbsReal);
+        res.val.meanE{iL} = [mAbsReal; mAbsSim; mPrsReal; mPrsSim];
+
+        % Ideal-template scale: SD of real DVs at this location (as compDV does)
+        sclIdeal = std(Ereal(inL, :) * tmplIdeal);
+        ErealL = Ereal(inL, :);
+
+        % --- Loop over iterations
+        A_ = nan(nCond, nIt); B_ = A_; K_ = A_; F_ = A_; OK_ = false(nCond, nIt);
+        PC_ = nan(nCond, nIt, nC); DP_ = PC_;
+        dPredAt = nan(1, nIt); sRatio = nan(1, nIt);
+        prmUse = prm(itUse, :);
+        tmplUse = tmpl(itUse, :); sclUse = scl(itUse);
+        conds = cfg.conds;
+        parfor ii = 1:nIt
+            w = tmplUse(ii, :)';
+            sRatio(ii) = std(ErealL * w) / sclUse(ii); % V2
+            for iCnd = 1:nCond
+                cd_ = conds(iCnd);
+                if strcmp(cd_.template, 'ideal'), ww = tmplIdeal; s = sclIdeal;
+                else, ww = w; s = sclUse(ii); end
+                if cd_.extNoise
+                    dvA = Eabs * ww / s;
+                    dvP = reshape(Eprs * ww / s, nC, nT);
+                else
+                    dvA = zeros(nT, 1);
+                    dvP = reshape(EprsCl * ww / s, nC, nT);
+                end
+                p = prmUse(ii, :);
+                o = plos_predictPF(dvA, dvP, cd_.kMul*p(1), cd_.kAdd*p(2), cd_.kShared*p(3), p(4), pairIdx);
+                [a, b, ok] = plos_fitWeibull(cst, o.pC2AFC, nT, cfg.PF_guess, cfg.PF_lapse);
+                sel = o.dprime > cfg.dprimeRange_powerLaw(1) & o.dprime < cfg.dprimeRange_powerLaw(2);
+                k = nan;
+                if nnz(sel) >= 3
+                    pp = polyfit(log(cst(sel)'), log(o.dprime(sel)), 1); k = pp(1);
+                end
+                A_(iCnd, ii) = a; B_(iCnd, ii) = b; K_(iCnd, ii) = k; OK_(iCnd, ii) = ok;
+                F_(iCnd, ii) = o.pFA;
+                PC_(iCnd, ii, :) = o.pC2AFC; DP_(iCnd, ii, :) = o.dprime;
+                if iCnd == 1 % V3: full model, d' at the observer's own contrast
+                    dPredAt(ii) = interp1(log(cst), o.dprime, log(cSubj));
+                end
+            end
+        end
+        res.alpha(:, iL, :) = A_; res.beta(:, iL, :) = B_; res.kPow(:, iL, :) = K_;
+        res.fitOK(:, iL, :) = OK_; res.pFA(:, iL, :) = F_;
+        res.pC2AFC(:, iL, :, :) = PC_; res.dprime(:, iL, :, :) = DP_;
+        res.params(iL, :, :) = prmUse;
+        res.dprimeObs(iL, :) = dObs(itUse);
+        res.dprimePredAtCst(iL, :) = dPredAt;
+        res.val.scaleRatio(iL, :) = sRatio;
+
+        fprintf('  L%d: c=%.3f | beta(full) median=%.2f | d''pred=%.2f vs obs=%.2f | E-corr abs=%.3f prs=%.3f | scale ratio=%.2f\n', ...
+            L, cSubj, median(B_(1, :)), median(dPredAt), median(dObs(itUse)), ...
+            res.val.corrEabs(iL), res.val.corrEprs(iL), median(sRatio));
+    end
+    res.fracClip = B.fracClip_mean;
+    save(fullfile(cfg.outDir, sprintf('PLoS_PFsim_%s.mat', subj)), 'res');
+end
+fprintf('\n%s: done.\n', datetime('now'));
+end

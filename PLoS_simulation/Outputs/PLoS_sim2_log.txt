@@ -1,0 +1,89 @@
+
+03-Dec-2026 14:03:32: === YK ===
+Starting parallel pool (parpool) using the 'Processes' profile ...
+Connected to parallel pool with 10 workers.
+  L1: c=0.359 | beta(full) median=1.66 | d'pred=0.87 vs obs=0.96 | E-corr abs=0.981 prs=0.997 | scale ratio=1.01
+  L2: c=0.455 | beta(full) median=1.58 | d'pred=0.65 vs obs=1.14 | E-corr abs=0.984 prs=0.998 | scale ratio=0.99
+  L3: c=0.594 | beta(full) median=1.45 | d'pred=0.67 vs obs=0.99 | E-corr abs=0.988 prs=0.998 | scale ratio=1.00
+  L4: c=0.446 | beta(full) median=1.67 | d'pred=0.86 vs obs=1.31 | E-corr abs=0.989 prs=0.997 | scale ratio=1.00
+  L5: c=0.500 | beta(full) median=1.63 | d'pred=0.74 vs obs=1.29 | E-corr abs=0.990 prs=0.998 | scale ratio=1.00
+
+03-Dec-2026 14:04:02: === SP ===
+  L1: c=0.326 | beta(full) median=1.64 | d'pred=0.72 vs obs=1.04 | E-corr abs=0.995 prs=0.997 | scale ratio=1.00
+  L2: c=0.443 | beta(full) median=1.56 | d'pred=0.68 vs obs=0.93 | E-corr abs=0.995 prs=0.998 | scale ratio=1.00
+  L3: c=0.475 | beta(full) median=1.58 | d'pred=0.87 vs obs=1.22 | E-corr abs=0.990 prs=0.998 | scale ratio=1.00
+  L4: c=0.401 | beta(full) median=1.62 | d'pred=0.67 vs obs=1.16 | E-corr abs=0.985 prs=0.998 | scale ratio=1.00
+  L5: c=0.415 | beta(full) median=1.54 | d'pred=0.76 vs obs=1.17 | E-corr abs=0.990 prs=0.997 | scale ratio=1.00
+
+03-Dec-2026 14:04:16: === SX ===
+  L1: c=0.299 | beta(full) median=1.87 | d'pred=0.81 vs obs=1.23 | E-corr abs=0.968 prs=0.986 | scale ratio=1.00
+  L2: c=0.335 | beta(full) median=1.61 | d'pred=0.59 vs obs=1.18 | E-corr abs=0.977 prs=0.996 | scale ratio=1.01
+  L3: c=0.349 | beta(full) median=1.55 | d'pred=0.77 vs obs=1.13 | E-corr abs=0.977 prs=0.995 | scale ratio=1.01
+  L4: c=0.339 | beta(full) median=1.68 | d'pred=0.74 vs obs=1.26 | E-corr abs=0.978 prs=0.993 | scale ratio=1.00
+  L5: c=0.335 | beta(full) median=1.71 | d'pred=0.63 vs obs=1.23 | E-corr abs=0.989 prs=0.992 | scale ratio=1.00
+
+03-Dec-2026 14:04:27: === LS ===
+  L1: c=0.374 | beta(full) median=1.85 | d'pred=1.00 vs obs=1.19 | E-corr abs=0.964 prs=0.993 | scale ratio=1.00
+  L2: c=0.475 | beta(full) median=1.66 | d'pred=0.99 vs obs=1.25 | E-corr abs=0.983 prs=0.997 | scale ratio=1.00
+  L3: c=0.496 | beta(full) median=1.64 | d'pred=1.19 vs obs=1.49 | E-corr abs=0.986 prs=0.997 | scale ratio=1.00
+  L4: c=0.434 | beta(full) median=1.62 | d'pred=0.66 vs obs=1.16 | E-corr abs=0.980 prs=0.996 | scale ratio=1.01
+  L5: c=0.394 | beta(full) median=1.45 | d'pred=0.26 vs obs=1.38 | E-corr abs=0.976 prs=0.996 | scale ratio=1.00
+
+03-Dec-2026 14:04:41: === RE ===
+  L1: c=0.350 | beta(full) median=1.90 | d'pred=1.24 vs obs=1.38 | E-corr abs=0.943 prs=0.988 | scale ratio=1.00
+  L2: c=0.409 | beta(full) median=1.59 | d'pred=0.71 vs obs=1.47 | E-corr abs=0.979 prs=0.995 | scale ratio=1.00
+  L3: c=0.396 | beta(full) median=1.54 | d'pred=0.65 vs obs=1.36 | E-corr abs=0.975 prs=0.995 | scale ratio=0.99
+  L4: c=0.415 | beta(full) median=1.55 | d'pred=0.88 vs obs=1.31 | E-corr abs=0.975 prs=0.993 | scale ratio=1.00
+  L5: c=0.380 | beta(full) median=1.67 | d'pred=1.09 vs obs=1.37 | E-corr abs=0.977 prs=0.994 | scale ratio=1.00
+
+03-Dec-2026 14:04:53: === MD ===
+  L1: c=0.322 | beta(full) median=1.63 | d'pred=0.76 vs obs=0.90 | E-corr abs=0.990 prs=0.997 | scale ratio=1.00
+  L2: c=0.358 | beta(full) median=1.43 | d'pred=0.47 vs obs=0.77 | E-corr abs=0.979 prs=0.996 | scale ratio=1.00
+  L3: c=0.388 | beta(full) median=1.58 | d'pred=0.62 vs obs=0.97 | E-corr abs=0.988 prs=0.998 | scale ratio=1.01
+  L4: c=0.357 | beta(full) median=1.54 | d'pred=0.30 vs obs=0.86 | E-corr abs=0.991 prs=0.997 | scale ratio=1.01
+  L5: c=0.366 | beta(full) median=1.38 | d'pred=0.35 vs obs=0.95 | E-corr abs=0.989 prs=0.997 | scale ratio=1.00
+
+03-Dec-2026 14:05:06: === HL ===
+  L1: c=0.352 | beta(full) median=1.71 | d'pred=0.81 vs obs=1.07 | E-corr abs=0.991 prs=0.997 | scale ratio=1.00
+  L2: c=0.449 | beta(full) median=1.50 | d'pred=0.63 vs obs=0.98 | E-corr abs=0.987 prs=0.997 | scale ratio=1.01
+  L3: c=0.477 | beta(full) median=1.61 | d'pred=0.98 vs obs=1.29 | E-corr abs=0.992 prs=0.998 | scale ratio=0.99
+  L4: c=0.460 | beta(full) median=1.49 | d'pred=0.57 vs obs=0.88 | E-corr abs=0.986 prs=0.998 | scale ratio=1.00
+  L5: c=0.468 | beta(full) median=1.51 | d'pred=0.79 vs obs=1.04 | E-corr abs=0.986 prs=0.999 | scale ratio=1.00
+
+03-Dec-2026 14:05:18: === FH ===
+  L1: c=0.299 | beta(full) median=1.79 | d'pred=0.78 vs obs=1.02 | E-corr abs=0.962 prs=0.990 | scale ratio=1.00
+  L2: c=0.334 | beta(full) median=1.64 | d'pred=0.55 vs obs=1.09 | E-corr abs=0.985 prs=0.996 | scale ratio=1.00
+  L3: c=0.432 | beta(full) median=1.51 | d'pred=0.45 vs obs=0.95 | E-corr abs=0.974 prs=0.996 | scale ratio=1.01
+  L4: c=0.340 | beta(full) median=1.56 | d'pred=0.65 vs obs=0.82 | E-corr abs=0.980 prs=0.993 | scale ratio=0.99
+  L5: c=0.397 | beta(full) median=1.54 | d'pred=0.64 vs obs=0.84 | E-corr abs=0.972 prs=0.997 | scale ratio=1.01
+
+03-Dec-2026 14:05:29: === HA ===
+  L1: c=0.380 | beta(full) median=1.65 | d'pred=0.70 vs obs=0.89 | E-corr abs=0.987 prs=0.997 | scale ratio=1.00
+  L2: c=0.408 | beta(full) median=1.46 | d'pred=0.43 vs obs=1.03 | E-corr abs=0.990 prs=0.997 | scale ratio=1.00
+  L3: c=0.446 | beta(full) median=1.53 | d'pred=0.60 vs obs=1.22 | E-corr abs=0.991 prs=0.998 | scale ratio=1.00
+  L4: c=0.412 | beta(full) median=1.54 | d'pred=0.56 vs obs=0.86 | E-corr abs=0.992 prs=0.997 | scale ratio=1.00
+  L5: c=0.437 | beta(full) median=1.53 | d'pred=0.53 vs obs=0.92 | E-corr abs=0.989 prs=0.998 | scale ratio=1.00
+
+03-Dec-2026 14:05:39: === DT ===
+  L1: c=0.300 | beta(full) median=1.66 | d'pred=0.80 vs obs=1.00 | E-corr abs=0.952 prs=0.984 | scale ratio=1.00
+  L2: c=0.309 | beta(full) median=1.48 | d'pred=0.48 vs obs=0.99 | E-corr abs=0.976 prs=0.991 | scale ratio=1.00
+  L3: c=0.354 | beta(full) median=1.62 | d'pred=0.60 vs obs=1.07 | E-corr abs=0.971 prs=0.994 | scale ratio=0.99
+  L4: c=0.313 | beta(full) median=1.61 | d'pred=0.46 vs obs=1.05 | E-corr abs=0.967 prs=0.986 | scale ratio=1.00
+  L5: c=0.350 | beta(full) median=1.71 | d'pred=0.81 vs obs=1.14 | E-corr abs=0.966 prs=0.991 | scale ratio=1.00
+
+03-Dec-2026 14:05:51: === DU ===
+  L1: c=0.331 | beta(full) median=1.67 | d'pred=0.96 vs obs=1.14 | E-corr abs=0.960 prs=0.991 | scale ratio=1.01
+  L2: c=0.375 | beta(full) median=1.81 | d'pred=0.05 vs obs=1.00 | E-corr abs=0.980 prs=0.995 | scale ratio=1.01
+  L3: c=0.411 | beta(full) median=1.58 | d'pred=0.35 vs obs=0.92 | E-corr abs=0.973 prs=0.996 | scale ratio=1.01
+  L4: c=0.401 | beta(full) median=1.63 | d'pred=0.91 vs obs=1.28 | E-corr abs=0.977 prs=0.996 | scale ratio=0.99
+  L5: c=0.386 | beta(full) median=1.66 | d'pred=0.59 vs obs=1.29 | E-corr abs=0.979 prs=0.995 | scale ratio=1.01
+
+03-Dec-2026 14:06:02: === SR ===
+  L1: c=0.354 | beta(full) median=1.73 | d'pred=0.83 vs obs=1.08 | E-corr abs=0.938 prs=0.986 | scale ratio=1.00
+  L2: c=0.414 | beta(full) median=1.50 | d'pred=0.56 vs obs=1.06 | E-corr abs=0.962 prs=0.994 | scale ratio=0.99
+  L3: c=0.480 | beta(full) median=1.44 | d'pred=0.57 vs obs=1.10 | E-corr abs=0.964 prs=0.996 | scale ratio=1.00
+  L4: c=0.417 | beta(full) median=1.50 | d'pred=0.71 vs obs=1.05 | E-corr abs=0.960 prs=0.991 | scale ratio=1.00
+  L5: c=0.435 | beta(full) median=1.58 | d'pred=0.64 vs obs=1.11 | E-corr abs=0.959 prs=0.994 | scale ratio=1.00
+
+03-Dec-2026 14:06:13: done.
+Parallel pool using the 'Processes' profile is shutting down.
