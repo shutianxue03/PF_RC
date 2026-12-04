@@ -1,0 +1,83 @@
+PLoS reviewer simulation: predicted psychometric slopes (n = 12 observers, L1-L5)
+Contrast grid: 20 levels, 0.050-1.000; 2000 trials/level; 100 iterations per observer x location
+Variants: noise model B1-B8 (each with its own fitted parameters) x external noise x template
+
+Variant                                                         mean b     SD       95% CI (t)   k (d')  fit ok
+Full model | fitted template | with ext. noise                    1.60   0.05   [ 1.57,  1.63]     1.30     93%
+No Nmul | fitted template | with ext. noise                       1.69   0.06   [ 1.65,  1.73]     1.40     94%
+No Nadd | fitted template | with ext. noise                       1.35   0.06   [ 1.31,  1.39]     1.06     87%
+No Nshared | fitted template | with ext. noise                    1.57   0.04   [ 1.54,  1.59]     1.26     95%
+Nmul only | fitted template | with ext. noise                     1.22   0.10   [ 1.15,  1.28]     0.86     71%
+Nadd only | fitted template | with ext. noise                     1.71   0.06   [ 1.67,  1.75]     1.41     96%
+Nshared only | fitted template | with ext. noise                  1.65   0.06   [ 1.61,  1.69]     1.38     94%
+No internal noise | fitted template | with ext. noise             1.95   0.02   [ 1.94,  1.96]     1.53     99%
+Full model | fitted template | no ext. noise                      1.19   0.04   [ 1.17,  1.22]     0.98     98%
+No Nmul | fitted template | no ext. noise                         1.29   0.02   [ 1.28,  1.30]     1.00     98%
+No Nadd | fitted template | no ext. noise                         0.84   0.14   [ 0.75,  0.93]     0.87     99%
+No Nshared | fitted template | no ext. noise                      1.14   0.05   [ 1.11,  1.17]     0.99     96%
+Nmul only | fitted template | no ext. noise                    no slope
+Nadd only | fitted template | no ext. noise                       1.30   0.02   [ 1.29,  1.32]     1.01     98%
+Nshared only | fitted template | no ext. noise                    1.27   0.02   [ 1.26,  1.29]     1.00     98%
+No internal noise | fitted template | no ext. noise            no slope
+Full model | ideal template | with ext. noise                     1.61   0.04   [ 1.59,  1.64]     1.27     98%
+No Nmul | ideal template | with ext. noise                        1.72   0.06   [ 1.69,  1.76]     1.40    100%
+No Nadd | ideal template | with ext. noise                        1.34   0.07   [ 1.30,  1.38]     1.00     87%
+No Nshared | ideal template | with ext. noise                     1.57   0.04   [ 1.55,  1.60]     1.22     97%
+Nmul only | ideal template | with ext. noise                      1.21   0.06   [ 1.17,  1.24]     0.89     62%
+Nadd only | ideal template | with ext. noise                      1.76   0.06   [ 1.72,  1.80]     1.41    100%
+Nshared only | ideal template | with ext. noise                   1.68   0.06   [ 1.65,  1.72]     1.38    100%
+No internal noise | ideal template | with ext. noise              1.97   0.00   [ 1.97,  1.97]     1.39    100%
+Full model | ideal template | no ext. noise                       1.19   0.05   [ 1.15,  1.22]     0.97    100%
+No Nmul | ideal template | no ext. noise                          1.30   0.02   [ 1.29,  1.32]     1.00    100%
+No Nadd | ideal template | no ext. noise                          0.81   0.15   [ 0.71,  0.90]     0.84    100%
+No Nshared | ideal template | no ext. noise                       1.12   0.07   [ 1.08,  1.17]     0.98     97%
+Nmul only | ideal template | no ext. noise                     no slope
+Nadd only | ideal template | no ext. noise                        1.31   0.02   [ 1.30,  1.33]     1.01    100%
+Nshared only | ideal template | no ext. noise                     1.29   0.02   [ 1.28,  1.30]     1.00    100%
+No internal noise | ideal template | no ext. noise             no slope
+
+One-sample t-tests, full model (fitted template, with external noise) beta vs reference values:
+  vs 1.3: t(11) = 22.22, p = 1.72e-10
+  vs 2.0: t(11) = -29.30, p = 8.63e-12
+  vs 3.0: t(11) = -102.90, p = 9.13e-18
+  vs 4.0: t(11) = -176.49, p = 2.42e-20
+
+Effect of external noise (beta with - without), paired across observers:
+  Fitted template  Full model        : +0.41, t(11) =  26.72, p = 2.34e-11
+  Fitted template  No Nmul           : +0.40, t(11) =  32.41, p = 2.87e-12
+  Fitted template  No Nadd           : +0.51, t(11) =  22.25, p = 1.7e-10
+  Fitted template  No Nshared        : +0.43, t(11) =  22.93, p = 1.23e-10
+  Fitted template  Nadd only         : +0.41, t(11) =  29.61, p = 7.67e-12
+  Fitted template  Nshared only      : +0.38, t(11) =  29.85, p = 7.05e-12
+  Ideal template   Full model        : +0.43, t(11) =  42.06, p = 1.67e-13
+  Ideal template   No Nmul           : +0.42, t(11) =  37.15, p = 6.49e-13
+  Ideal template   No Nadd           : +0.53, t(11) =  19.27, p = 7.94e-10
+  Ideal template   No Nshared        : +0.45, t(11) =  36.50, p = 7.87e-13
+  Ideal template   Nadd only         : +0.44, t(11) =  33.57, p = 1.96e-12
+  Ideal template   Nshared only      : +0.39, t(11) =  38.88, p = 3.95e-13
+
+Effect of template (beta ideal - fitted), paired across observers:
+  with external noise  Full model        : +0.01, t(11) =   1.04, p = 0.323
+  with external noise  No Nmul           : +0.03, t(11) =   3.41, p = 0.00586
+  with external noise  No Nadd           : -0.01, t(11) =  -1.31, p = 0.217
+  with external noise  No Nshared        : +0.00, t(11) =   0.18, p = 0.858
+  with external noise  Nmul only         : -0.01, t(11) =  -0.38, p = 0.709
+  with external noise  Nadd only         : +0.04, t(11) =   4.57, p = 0.000799
+  with external noise  Nshared only      : +0.03, t(11) =   3.33, p = 0.00673
+  with external noise  No internal noise : +0.02, t(11) =   3.26, p = 0.00764
+  no external noise    Full model        : -0.01, t(11) =  -1.13, p = 0.282
+  no external noise    No Nmul           : +0.01, t(11) =   7.29, p = 1.56e-05
+  no external noise    No Nadd           : -0.04, t(11) =  -7.18, p = 1.8e-05
+  no external noise    No Nshared        : -0.02, t(11) =  -2.94, p = 0.0135
+  no external noise    Nadd only         : +0.01, t(11) =   7.02, p = 2.22e-05
+  no external noise    Nshared only      : +0.02, t(11) =   8.39, p = 4.16e-06
+
+Validation (observer x location, n = 60):
+  Channel-energy profile corr. sim vs real, signal absent: median 0.980 (min 0.938)
+  Signal-increment profile corr. sim vs real:            median 0.996 (min 0.984)
+  Mean energy ratio sim/real, absent: median 1.024; signal increment: median 1.132
+  SD(template . real energy) / saved DV_scaleFactor: median 1.001
+  d' at the observer's contrast (full model): predicted 0.69 +/- 0.22 vs observed 1.10 +/- 0.17 (r = 0.50)
+  Max fraction of clipped pixels on the grid: 0.066 (at c = 1.00)
+
+Baker & Meese (2012), 18 studies, geometric mean: without noise 3.03, with noise 2.02

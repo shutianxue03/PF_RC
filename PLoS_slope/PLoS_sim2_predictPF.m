@@ -4,7 +4,8 @@ function PLoS_sim2_predictPF(subjIdx)
 % and run validation checks against the observer's real data.
 %
 % For each observer x location x resampling iteration (cfg.nIterUse drawn
-% from the 1000 saved iterations), and for each model variant in cfg.conds:
+% from the 1000 saved iterations), and for each model variant in cfg.conds
+% (noise model B1-B8 with its own fitted parameters x external noise x template):
 %   DV = template(:)' * energy / DV_scaleFactor        (as in compDV_A12)
 %   -> expected pHit(c), pFA, d'(c), 2AFC pC(c)          (plos_predictPF)
 %   -> Weibull fit to 2AFC pC(c): alpha, beta           (plos_fitWeibull)
@@ -59,7 +60,7 @@ for iS = subjIdx
     res.pC2AFC = nan(nCond, nL, nIt, nC);
     res.dprime = nan(nCond, nL, nIt, nC);
     res.pFA    = nan(nCond, nL, nIt);
-    res.params = nan(nL, nIt, 4);
+    res.params = cell(1, 7);   % per noise model B1-B7: nL x nIt x nParams
     res.cstSubj = nan(1, nL);
     res.dprimeObs = nan(nL, nIt);
     res.dprimePredAtCst = nan(nL, nIt);
@@ -74,16 +75,19 @@ for iS = subjIdx
 
         % --- Gather the 1000 iterations across jobs
         tmpl = nan(nIterTot, nChan); scl = nan(nIterTot, 1);
-        prm = nan(nIterTot, 4); dObs = nan(nIterTot, 1);
+        prm = cell(1, 7); dObs = nan(nIterTot, 1);
         tmplIdeal = [];
         for j = cfg.jobs
             idx = (j-1)*cfg.nIter + (1:cfg.nIter);
             A = load(fullfile(fNOM, sprintf('n%d_J%d_A%d_compDV.mat', cfg.nIter, j, cfg.iModelA)), ...
                 'template_tmpl_allIter', 'data_train_allIter', 'data_metrics_allIter', 'template_ideal');
-            P = load(fullfile(fNOM, sprintf('n%d_J%d_A%dB%d.mat', cfg.nIter, j, cfg.iModelA, cfg.iModelB)), 'params_est_allIter');
+            for iB = 1:7   % each noise model's own fit
+                P = load(fullfile(fNOM, sprintf('n%d_J%d_A%dB%d.mat', cfg.nIter, j, cfg.iModelA, iB)), 'params_est_allIter');
+                if j == cfg.jobs(1), prm{iB} = nan(nIterTot, size(P.params_est_allIter, 2)); end
+                prm{iB}(idx, :) = P.params_est_allIter;
+            end
             tmpl(idx, :) = reshape(A.template_tmpl_allIter, cfg.nIter, []);
             scl(idx) = cellfun(@(d) d.DV_scaleFactor, A.data_train_allIter);
-            prm(idx, :) = P.params_est_allIter;
             dObs(idx) = A.data_metrics_allIter(:, 1, 1); % full dataset, d'
             if isempty(tmplIdeal), tmplIdeal = A.template_ideal(:); end
         end
@@ -116,7 +120,7 @@ for iS = subjIdx
         A_ = nan(nCond, nIt); B_ = A_; K_ = A_; F_ = A_; OK_ = false(nCond, nIt);
         PC_ = nan(nCond, nIt, nC); DP_ = PC_;
         dPredAt = nan(1, nIt); sRatio = nan(1, nIt);
-        prmUse = prm(itUse, :);
+        prmUse = cellfun(@(x) x(itUse, :), prm, 'UniformOutput', false);
         tmplUse = tmpl(itUse, :); sclUse = scl(itUse);
         conds = cfg.conds;
         parfor ii = 1:nIt
@@ -124,6 +128,7 @@ for iS = subjIdx
             sRatio(ii) = std(ErealL * w) / sclUse(ii); % V2
             for iCnd = 1:nCond
                 cd_ = conds(iCnd);
+                if ~cd_.defined, continue; end   % no slope exists (see PLoS_settings)
                 if strcmp(cd_.template, 'ideal'), ww = tmplIdeal; s = sclIdeal;
                 else, ww = w; s = sclUse(ii); end
                 if cd_.extNoise
@@ -133,8 +138,11 @@ for iS = subjIdx
                     dvA = zeros(nT, 1);
                     dvP = reshape(EprsCl * ww / s, nC, nT);
                 end
-                p = prmUse(ii, :);
-                o = plos_predictPF(dvA, dvP, cd_.kMul*p(1), cd_.kAdd*p(2), cd_.kShared*p(3), p(4), pairIdx);
+                iB = cd_.iModelB;
+                critB1 = prmUse{1}(ii, 4);
+                if iB <= 7, pB = prmUse{iB}(ii, :); else, pB = []; end
+                [Nmul, Nadd, Nshared, crit] = plos_noiseParams(iB, pB, critB1);
+                o = plos_predictPF(dvA, dvP, Nmul, Nadd, Nshared, crit, pairIdx);
                 [a, b, ok] = plos_fitWeibull(cst, o.pC2AFC, nT, cfg.PF_guess, cfg.PF_lapse);
                 sel = o.dprime > cfg.dprimeRange_powerLaw(1) & o.dprime < cfg.dprimeRange_powerLaw(2);
                 k = nan;
@@ -152,7 +160,7 @@ for iS = subjIdx
         res.alpha(:, iL, :) = A_; res.beta(:, iL, :) = B_; res.kPow(:, iL, :) = K_;
         res.fitOK(:, iL, :) = OK_; res.pFA(:, iL, :) = F_;
         res.pC2AFC(:, iL, :, :) = PC_; res.dprime(:, iL, :, :) = DP_;
-        res.params(iL, :, :) = prmUse;
+        for iB = 1:7, res.params{iB}(iL, :, :) = prmUse{iB}; end
         res.dprimeObs(iL, :) = dObs(itUse);
         res.dprimePredAtCst(iL, :) = dPredAt;
         res.val.scaleRatio(iL, :) = sRatio;
