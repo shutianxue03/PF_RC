@@ -10,7 +10,8 @@ function cfg = PLoS_settings()
 % in one place.
 
 %% Paths
-cfg.simDir   = fileparts(mfilename('fullpath'));          % .../PF_RC/PLoS_slope
+cfg.codeDir  = fileparts(mfilename('fullpath'));          % .../PF_RC/PLoS_slope/Codes (these scripts + fxn/)
+cfg.simDir   = fileparts(cfg.codeDir);                    % .../PF_RC/PLoS_slope
 cfg.projRoot = fileparts(cfg.simDir);                     % .../PF_RC
 cfg.codesDir = fullfile(cfg.projRoot, 'Codes');
 cfg.outDir   = fullfile(cfg.simDir, 'Outputs');
@@ -34,8 +35,14 @@ cfg.nTrials  = 2000;          % noise samples per contrast level (shared across 
 cfg.seed     = 20261203;
 cfg.nPairings2AFC = 10;       % random signal/noise pairings per signal trial for 2AFC pC
 
-%% Psychometric-function fitting (2AFC-equivalent pC vs contrast)
-cfg.PF_guess = 0.5;
+%% Psychometric-function fitting
+% Primary: p(yes) vs contrast (the yes/no task the observers did). The
+% Weibull's lower asymptote (guess rate) is fixed, per observer x location x
+% iteration x model variant, at that variant's predicted false-alarm rate
+% p(yes | signal absent), which is set by the fitted criterion.
+% Secondary: 2AFC-equivalent pC vs contrast (guess = 0.5), kept because the
+% literature slopes (Baker & Meese, 2012) are 2AFC/2IFC slopes.
+cfg.PF_guess2AFC = 0.5;
 cfg.PF_lapse = 0;             % expected (noise-free) proportions -> no lapse needed
 cfg.dprimeRange_powerLaw = [0.2, 3];  % d' range used to estimate the transducer exponent
 
@@ -45,8 +52,8 @@ cfg.dprimeRange_powerLaw = [0.2, 3];  % d' range used to estimate the transducer
 %     Parameter layout per model (as in Codes/fxn_NOM/fxn_predMetrics_v3.m):
 %       B1 [Nmul Nadd Nshared crit]   B2 [Nadd Nshared crit]   B3 [Nmul Nshared crit]
 %       B4 [Nmul Nadd crit]           B5 [Nmul crit]           B6 [Nadd crit]
-%       B7 [Nshared crit]             B8 no internal noise (not fitted; the
-%       criterion does not affect 2AFC, B1's is used for the yes/no measures)
+%       B7 [Nshared crit]             B8 no internal noise (not fitted; B1's
+%       criterion is used for the yes/no measures)
 %  2) external noise: with (stimuli as in the experiment) / without (blank background)
 %  3) template: fitted (template_tmpl, A1) / ideal (Gabor-energy template).
 %     No noise model was fitted for the ideal template, so ideal-template

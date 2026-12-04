@@ -17,7 +17,7 @@ function PLoS_sim1_energyBank()
 cfg = PLoS_settings();
 if ~exist(cfg.outDir, 'dir'), mkdir(cfg.outDir); end
 addpath(genpath(cfg.codesDir));
-addpath(fullfile(cfg.simDir, 'fxn'));
+addpath(fullfile(cfg.codeDir, 'fxn'));
 
 % Load global settings (stim, noise, filters) exactly as the pipeline does
 oldDir = pwd; cd(cfg.codesDir);
