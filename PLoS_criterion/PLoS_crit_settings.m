@@ -21,7 +21,6 @@ cfg.projRoot = fileparts(cfg.critDir);                    % .../PF_RC
 cfg.codesDir = fullfile(cfg.projRoot, 'Codes');
 cfg.outDir   = fullfile(cfg.critDir, 'Outputs');
 cfg.figDir   = fullfile(cfg.critDir, 'Figures');
-cfg.dataOOD  = fullfile(cfg.projRoot, 'Data_Human', 'Data_OOD_1919');
 cfg.fileCompiled = fullfile(cfg.projRoot, 'Outputs', 'NOM_Trialwise_n12', 'n12_n1000.mat');
 cfg.fileSummaryCSV = fullfile(cfg.outDir, 'PLoS_crit_summary.csv');
 
@@ -47,9 +46,32 @@ cfg.iModelB_noise = 2;   % 'NoMulti' model, the one used for NOM-parameter plots
 cfg.iParam_Nadd   = 1;   % namesModelBparams{2} = {'Additive noise','Shared noise','CriterionNOM'}
 cfg.iDataset_RC   = 1;   % 1 = template set (iDataset_plotRC)
 cfg.iParam_gain   = 1;   % namesParams_all{10} = {'gain','kappa','baseline'} (von Mises, ORI)
+cfg.iParam_kappa  = 2;   % ORI selectivity (von Mises kappa)
+cfg.iParam_SFgain = 2;   % namesParams_all{2} = {'peak SF','gain','tuning','baseline'} (log parabola, SF)
+cfg.iParam_SFwidth = 3;  % SF bandwidth (log-parabola width, log10 units)
+cfg.iParam_Nshared = 2;  % Model B2 shared noise
 
-%% Sessions (as in OOD_NOM_Trialwise_compDV_A12.m)
-cfg.sessExclude = struct('RE', [16, 24]);   % RE: iSess_select = [1:15, 17:23, 25:nSess]
+%% Shifted criterion for the (A-B)/(A+B) index (analysis 2, x-axis version 'critShiftIndex')
+% c is mostly negative, so (c_A - c_B)/(c_A + c_B) is undefined in sign and
+% explodes when c_A + c_B ~ 0. All criteria are shifted by ONE constant k
+% (same for every observer, location and asymmetry) so that the lowest
+% criterion among HM, VM, LVM, UVM becomes critShiftMin z-units:
+%   k = critShiftMin - min(c),   c' = c + k
+cfg.critShiftMin = 1;
+
+%% Analysis 2 figure
+cfg.analysis2_xKey = 'critShiftIndex';   % x-axis version kept for the asymmetry rows (see crit_xVersions)
+cfg.locsCorr = [6, 5, 3];                % top-row location-level correlations: HM, LVM, UVM (paper's L653)
+% Criterion sources: c_SDT (behavioural SDT criterion, criterion_allSubj, one value per observer)
+% and c_NOM (Model B2 'CriterionNOM', parameter 3, one value per resampling iteration).
+% One figure per source; fig is relative to cfg.figDir.
+cfg.critSources = struct( ...
+    'key',   {'SDT', 'NOM'}, ...
+    'tex',   {'c_{SDT}', 'c_{NOM}'}, ...
+    'units', {'z units', 'a.u.'}, ...
+    'fig',   {'PLoS_crit2_corr+corrAsym_cSDT.png', 'PLoS_crit2_corr+corrAsym_cNOM.png'});
+cfg.iParam_cNOM = 3;   % namesModelBparams{2} = {'Additive noise','Shared noise','CriterionNOM'}
+
 
 %% Statistics (same values as fxn_drawBars / fxn_drawCorrAsym)
 cfg.nPerm    = 1e4;

@@ -13,7 +13,8 @@ function S = crit_corrAsymStats(X_allIter_allSubj, Y_allIter_allSubj, CI_level, 
 % Inputs
 %   X_allIter_allSubj, Y_allIter_allSubj : [nIter x nSubj] (nIter may be 1)
 %   CI_level  : 0.95 (two-tailed) or 0.90 (one-tailed)
-%   type_tail : 'both' | 'right' | 'left'  -> which permutation p is S.p
+%   type_tail : 'both' | 'right' | 'left' | 'min' -> which permutation p is S.p
+%               ('min' = min(left, right), the one-tailed p fxn_drawCorrAsym prints)
 %
 % Output struct S: rho_obs, rho_bootMed, rho_lb, rho_ub, p, p_L, p_2, p_R,
 %                  x_med, y_med, y_lb68, y_ub68, n
@@ -56,6 +57,7 @@ switch lower(type_tail)
     case 'both',  p = p_2;
     case 'right', p = p_R;
     case 'left',  p = p_L;
+    case 'min',   p = min(p_L, p_R);   % one-tailed in the observed direction, as printed by fxn_drawCorrAsym
     otherwise, error('Unknown tail: %s', type_tail);
 end
 

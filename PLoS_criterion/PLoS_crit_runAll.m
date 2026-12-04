@@ -4,7 +4,6 @@
 %
 % Reads (never modifies):
 %   Outputs/NOM_Trialwise_n12/n12_n1000.mat  (compiled by SX_analysis5_NOM_trialWise, iRun = 4)
-%   Data_Human/Data_OOD_1919/<subj><nblocks>/<subj>_behavMeas.mat
 % Writes: PLoS_criterion/Outputs/*, PLoS_criterion/Figures/*.png
 
 clear; close all;
@@ -18,8 +17,7 @@ diary(fullfile(cfg.outDir, 'PLoS_crit_log.txt'));
 fprintf('\n===== PLoS criterion check: %s =====\n', string(datetime('now')));
 
 run(fullfile(thisDir, 'PLoS_crit0_checkHelper.m'));   % helper == fxn_drawCorrAsym
-run(fullfile(thisDir, 'PLoS_crit1_FAcounts.m'));      % analysis 1 + figure
-run(fullfile(thisDir, 'PLoS_crit2_corrAsym.m'));      % analysis 2 + figure
+run(fullfile(thisDir, 'PLoS_crit2_corrAsym.m'));      % analysis 2 + figures (c_SDT, c_NOM)
 run(fullfile(thisDir, 'PLoS_crit3_partialCorr.m'));   % analysis 3
 run(fullfile(thisDir, 'PLoS_crit_writeSummary.m'));   % one CSV
 
