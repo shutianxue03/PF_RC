@@ -2,47 +2,47 @@ function PLoS_sim3_plotStats()
 %PLoS_sim3_plotStats  Figures and statistics for the PLoS reviewer simulation.
 %
 % Reads Outputs/PLoS_PFsim_<subj>.mat and writes:
-%   Figures/PLoS_Fig_PFslopes.png   No Nmul model (B2), fitted template, 5 locations:
+%   Figures/PLoS_Fig_PFslopes.png   No Nmul model (B2), fitted template, 4 perifoveal locations:
 %                                   (A) predicted p(yes) vs contrast, solid with / dashed without external noise
 %                                   (B) Weibull slope beta of p(yes): 10 bars (location x external noise),
 %                                       grey dots = individual observers
-%   Outputs/PLoS_PFsim_summary.mat  per-observer summaries (p(yes) and 2AFC slopes)
+%   Outputs/PLoS_PFsim_summary.mat  per-observer summaries (p(yes) slopes)
 %   Outputs/PLoS_PFsim_table.csv    one row per observer x location x model variant (all 32)
 %   Outputs/PLoS_PFsim_stats.txt    group statistics
 %
-% Slopes: the primary slope is the Weibull beta fitted to p(yes) vs contrast,
-% with the lower asymptote fixed at the predicted false-alarm rate. The
-% Weibull beta of 2AFC-equivalent pC is kept for comparison with the 2AFC
-% literature (Baker & Meese, 2012; PLoS_sim4_BM2012overlay).
+% Slope: always the Weibull beta of the psychometric function fitted to
+% p(yes) vs Gabor contrast, with the lower asymptote fixed at the predicted
+% false-alarm rate. No 2AFC/2IFC slope is computed or reported.
 %
 % Per observer x location: median over resampling iterations. Per observer
-% (all locations): for each iteration, beta is averaged across the 5
-% locations; the estimate is the median across iterations, 95% CI the
-% 2.5/97.5 percentiles.
+% (all locations): for each iteration, beta is averaged across the 4
+% perifoveal locations (L2-L5; the fovea, L1, is excluded throughout);
+% the estimate is the median across iterations, 95% CI the 2.5/97.5
+% percentiles.
 
 cfg = PLoS_settings();
 addpath(genpath(cfg.codesDir));
 addpath(fullfile(cfg.codeDir, 'fxn'));
 if ~exist(cfg.figDir, 'dir'), mkdir(cfg.figDir); end
 
-nS = numel(cfg.subjList); nCond = numel(cfg.conds); nL = numel(cfg.locs);
+nS = numel(cfg.subjList); nCond = numel(cfg.conds);
+iLoc = cfg.locsShow; nL = numel(iLoc);     % perifoveal locations only (fovea dropped here)
 R = cell(1, nS);
 for iS = 1:nS
     S = load(fullfile(cfg.outDir, sprintf('PLoS_PFsim_%s.mat', cfg.subjList{iS})), 'res');
-    R{iS} = S.res;
+    R{iS} = keepLocs(S.res, iLoc);
 end
 cst = R{1}.cst; nC = numel(cst);
 condNames = {cfg.conds.name};
-namesLoc = {'Fovea', 'LHM', 'UVM', 'RHM', 'LVM'};
-% Location colours as in the manuscript (Codes/fxn_analysis_RC_v2/SX_RC1_setting.m, colors_comb).
-colLoc = [0 0 0; 0 .75 0; 0 0 1; 0 .35 0; 1 0 0];
+namesLoc = cfg.locNames(iLoc);
+colLoc = cfg.locColors(iLoc, :);
 
 % ---------- Per-observer summaries ----------
 % masked beta: nL x nIt, failed fits (threshold not bracketed) -> NaN
 getB = @(r, fld, okf, iC) subsasgn(squeeze(r.(fld)(iC, :, :)), substruct('()', {~squeeze(r.(okf)(iC, :, :))}), nan);
-[betaSubj, betaSubj2AFC, kSubj, alphaSubj, okFrac, okFrac2AFC, pFASubj] = deal(nan(nCond, nS));
+[betaSubj, kSubj, alphaSubj, okFrac, pFASubj] = deal(nan(nCond, nS));
 betaCI = nan(nCond, nS, 2);
-[betaSubjLoc, betaSubjLoc2AFC, alphaSubjLoc, pFASubjLoc] = deal(nan(nCond, nS, nL));
+[betaSubjLoc, alphaSubjLoc, pFASubjLoc] = deal(nan(nCond, nS, nL));
 for iS = 1:nS
     r = R{iS};
     for iC = 1:nCond
@@ -51,20 +51,16 @@ for iS = 1:nS
         bIt = mean(b, 1, 'omitnan');
         betaSubj(iC, iS) = median(bIt, 'omitnan');
         betaCI(iC, iS, :) = prctile(bIt, [2.5, 97.5]);
-        b2 = getB(r, 'beta2AFC', 'fitOK2AFC', iC);
-        betaSubjLoc2AFC(iC, iS, :) = median(b2, 2, 'omitnan');
-        betaSubj2AFC(iC, iS) = median(mean(b2, 1, 'omitnan'), 'omitnan');
         alphaSubjLoc(iC, iS, :) = median(squeeze(r.alphaYN(iC, :, :)), 2, 'omitnan');
         alphaSubj(iC, iS) = median(mean(squeeze(r.alphaYN(iC, :, :)), 1, 'omitnan'), 'omitnan');
         pFASubjLoc(iC, iS, :) = median(squeeze(r.pFA(iC, :, :)), 2, 'omitnan');
         pFASubj(iC, iS) = mean(pFASubjLoc(iC, iS, :), 'omitnan');
         kSubj(iC, iS) = median(mean(squeeze(r.kPow(iC, :, :)), 1, 'omitnan'), 'omitnan');
         okFrac(iC, iS) = mean(r.fitOKYN(iC, :, :), 'all');
-        okFrac2AFC(iC, iS) = mean(r.fitOK2AFC(iC, :, :), 'all');
     end
 end
-save(fullfile(cfg.outDir, 'PLoS_PFsim_summary.mat'), 'betaSubj', 'betaSubjLoc', 'betaCI', 'betaSubj2AFC', ...
-    'betaSubjLoc2AFC', 'alphaSubj', 'alphaSubjLoc', 'pFASubj', 'pFASubjLoc', 'kSubj', 'okFrac', 'okFrac2AFC', 'condNames');
+save(fullfile(cfg.outDir, 'PLoS_PFsim_summary.mat'), 'betaSubj', 'betaSubjLoc', 'betaCI', ...
+    'alphaSubj', 'alphaSubjLoc', 'pFASubj', 'pFASubjLoc', 'kSubj', 'okFrac', 'condNames');
 
 % ---------- Table (observer x location x variant) ----------
 T = table();
@@ -73,17 +69,13 @@ for iS = 1:nS
     for iL = 1:nL
         for iC = 1:nCond
             b = squeeze(r.betaYN(iC, iL, :)); b(~squeeze(r.fitOKYN(iC, iL, :))) = nan;
-            b2 = squeeze(r.beta2AFC(iC, iL, :)); b2(~squeeze(r.fitOK2AFC(iC, iL, :))) = nan;
-            row = table(string(r.subj), cfg.locs(iL), string(namesLoc{iL}), string(cfg.conds(iC).tag), r.cstSubj(iL), ...
+            row = table(string(r.subj), iLoc(iL), string(namesLoc{iL}), string(cfg.conds(iC).tag), r.cstSubj(iL), ...
                 median(squeeze(r.pFA(iC, iL, :)), 'omitnan'), ...
                 median(b, 'omitnan'), prctile(b, 2.5), prctile(b, 97.5), median(squeeze(r.alphaYN(iC, iL, :)), 'omitnan'), ...
                 mean(r.fitOKYN(iC, iL, :)), ...
-                median(b2, 'omitnan'), prctile(b2, 2.5), prctile(b2, 97.5), median(squeeze(r.alpha2AFC(iC, iL, :)), 'omitnan'), ...
-                mean(r.fitOK2AFC(iC, iL, :)), ...
                 median(squeeze(r.kPow(iC, iL, :)), 'omitnan'), median(r.dprimePredAtCst(iL, :)), median(r.dprimeObs(iL, :)), ...
                 'VariableNames', {'subj', 'loc', 'loc_name', 'model', 'cst_exp', 'pFA_med', ...
                 'beta_pyes_med', 'beta_pyes_lo95', 'beta_pyes_hi95', 'alpha_pyes_med', 'fit_ok_pyes_frac', ...
-                'beta_2afc_med', 'beta_2afc_lo95', 'beta_2afc_hi95', 'alpha_2afc_med', 'fit_ok_2afc_frac', ...
                 'k_dprime_med', 'dprime_pred_at_cst', 'dprime_obs'});
             T = [T; row]; %#ok<AGROW>
         end
@@ -101,11 +93,11 @@ iW = ci_(iBfig, 'fitted', true); iO = ci_(iBfig, 'fitted', false);
 msd = @(x) [mean(x, 'omitnan'), std(x, 'omitnan')];
 fid = fopen(fullfile(cfg.outDir, 'PLoS_PFsim_stats.txt'), 'w');
 pr = @(varargin) cellfun(@(h) fprintf(h, varargin{:}), {1, fid}, 'UniformOutput', false);
-pr('PLoS reviewer simulation: predicted psychometric slopes (n = %d observers, L1-L5)\n', nS);
+pr('PLoS reviewer simulation: predicted psychometric slopes (n = %d observers, L2-L5)\n', nS);
 pr('Contrast grid: %d levels, %.3f-%.3f (Michelson); %d trials/level; %d iterations per observer x location\n', ...
     nC, cst(1), cst(end), cfg.nTrials, cfg.nIterUse);
 pr('Primary slope: Weibull beta of p(yes) vs contrast; guess rate fixed at the predicted false-alarm rate\n');
-pr('  (per observer x location x iteration x variant), lapse = 0. Secondary: Weibull beta of 2AFC pC (guess = 0.5).\n');
+pr('  (per observer x location x iteration x variant), lapse = 0. No 2AFC/2IFC slope is computed.\n');
 pr('Observer x location value = median over iterations; group values = mean (SD) across observers.\n\n');
 
 pr('=== %s model, fitted template (shown in Figures/PLoS_Fig_PFslopes.png) ===\n', NM(iBfig).name);
@@ -118,7 +110,7 @@ for iL = 0:nL
     pr('%-6s | %.3f (%.3f) %5.2f (%.2f) | %.3f (%.3f) %5.2f (%.2f) | %+.2f, t(%d) = %6.2f, p = %.3g\n', nm, ...
         msd(fw), msd(bw), msd(fo), msd(bo), mean(bw - bo, 'omitnan'), st.df, st.tstat, p);
 end
-pr('(All = per-iteration mean over L1-L5, then median over iterations.)\n');
+pr('(All = per-iteration mean over L2-L5, then median over iterations.)\n');
 pr('Fits with threshold bracketed by the grid: with ext. noise %.0f%%, no ext. noise %.0f%%\n', ...
     100*mean(okFrac(iW, :)), 100*mean(okFrac(iO, :)));
 for iE = 1:2
@@ -128,15 +120,14 @@ for iE = 1:2
         extLbl{iE}, tbl{2, 5}, p);
 end
 
-pr('\n=== All variants: beta p(yes) and beta 2AFC (mean (SD) across observers, averaged over L1-L5) ===\n');
-pr('%-62s %8s %13s %13s %7s %7s %7s\n', 'Variant', 'pFA', 'beta p(yes)', 'beta 2AFC', 'k (d'')', 'ok yn', 'ok 2afc');
+pr('\n=== All variants: beta p(yes) (mean (SD) across observers, averaged over L2-L5) ===\n');
+pr('%-62s %8s %13s %7s %7s\n', 'Variant', 'pFA', 'beta p(yes)', 'k (d'')', 'fit ok');
 for iC = 1:nCond
     if ~cfg.conds(iC).defined
         pr('%-62s %8s\n', condNames{iC}, 'no slope'); continue
     end
-    pr('%-62s %8.3f %6.2f (%.2f) %6.2f (%.2f) %7.2f %6.0f%% %6.0f%%\n', condNames{iC}, mean(pFASubj(iC, :)), ...
-        msd(betaSubj(iC, :)), msd(betaSubj2AFC(iC, :)), mean(kSubj(iC, :), 'omitnan'), ...
-        100*mean(okFrac(iC, :)), 100*mean(okFrac2AFC(iC, :)));
+    pr('%-62s %8.3f %6.2f (%.2f) %7.2f %6.0f%%\n', condNames{iC}, mean(pFASubj(iC, :)), ...
+        msd(betaSubj(iC, :)), mean(kSubj(iC, :), 'omitnan'), 100*mean(okFrac(iC, :)));
 end
 
 pr('\nEffect of external noise on beta p(yes) (with - without), paired across observers:\n');
@@ -160,13 +151,13 @@ for iE = 1:2
     end
 end
 
-pr('\n=== Comparison with the 2AFC literature (uses the 2AFC beta, not the p(yes) beta) ===\n');
+pr('\n=== Comparison with literature values (p(yes) beta; the published values are 2AFC/2IFC slopes) ===\n');
 pr('Baker & Meese (2012), 18 studies, geometric mean: without noise %.2f, with noise %.2f\n', cfg.BM2012.geoMean);
 for iE = 1:2
     iC = ci_(iBfig, 'fitted', exts(iE));
-    pr('%s, fitted template, %s: beta 2AFC = %.2f (%.2f)\n', NM(iBfig).name, extLbl{iE}, msd(betaSubj2AFC(iC, :)));
+    pr('%s, fitted template, %s: beta p(yes) = %.2f (%.2f)\n', NM(iBfig).name, extLbl{iE}, msd(betaSubj(iC, :)));
     for ref = [1.3, 2, 3, 4]
-        [~, p, ~, st] = ttest(betaSubj2AFC(iC, :), ref);
+        [~, p, ~, st] = ttest(betaSubj(iC, :), ref);
         pr('  vs %.1f: t(%d) = %.2f, p = %.3g\n', ref, st.df, st.tstat, p);
     end
 end
@@ -189,7 +180,7 @@ pr('  d'' at the observer''s contrast (full model): predicted %.2f +/- %.2f vs o
 pr('  Max fraction of clipped pixels on the grid: %.3f (at c = %.2f)\n', max(R{1}.fracClip), cst(end));
 fclose(fid);
 
-% ---------- Figure: No Nmul, fitted template, 5 locations ----------
+% ---------- Figure: No Nmul, fitted template, 4 perifoveal locations ----------
 fsAx = 34; fsLab = 38; fsTitle = 38; fsLeg = 30; fsPanel = 53;
 ink = [.15 .15 .15]; gridC = [.88 .88 .88];
 lsty = {'-', '--'};
@@ -231,7 +222,7 @@ legend(ax, [hS hD], {'with external noise', 'without external noise'}, 'Location
 p = ax.Position;     % location key as a visual-field diagram (inset, lower right)
 plos_locLegend(fig, [p(1)+0.555*p(3), p(2)+0.02*p(4), 0.45*p(3), 0.47*p(4)], colLoc, namesLoc, 36, 22, 3);
 
-% (B) Weibull beta of p(yes): 10 bars, grey dots = individual observers (joined within location)
+% (B) Weibull beta of p(yes): 8 bars, grey dots = individual observers (joined within location)
 ax = axes(fig, 'Position', [0.595 0.13 0.39 0.78]); hold(ax, 'on');
 bw = 0.32; dx = 0.19;          % observer dots sit at the bar centre (no jitter)
 allB = [];
@@ -276,4 +267,23 @@ exportgraphics(fig, fullfile(cfg.figDir, 'PLoS_Fig_PFslopes.png'), 'Resolution',
 close(fig);
 
 fprintf('Figures and stats written to %s and %s\n', cfg.figDir, cfg.outDir);
+end
+
+function r = keepLocs(r, iLoc)
+% Keep only locations iLoc in a PLoS_PFsim_<subj> result struct.
+for f = {'alphaYN', 'betaYN', 'fitOKYN', 'kPow', 'pYes', 'dprime', 'pFA'}
+    r.(f{1}) = r.(f{1})(:, iLoc, :, :);
+end
+for f = {'dprimeObs', 'dprimePredAtCst'}
+    r.(f{1}) = r.(f{1})(iLoc, :);
+end
+r.cstSubj = r.cstSubj(iLoc);
+r.locs = r.locs(iLoc);
+for f = {'corrEabs', 'ratioEabs', 'corrEprs', 'ratioEprs', 'meanE'}
+    r.val.(f{1}) = r.val.(f{1})(iLoc);
+end
+r.val.scaleRatio = r.val.scaleRatio(iLoc, :);
+for k = 1:numel(r.params)
+    if ~isempty(r.params{k}), r.params{k} = r.params{k}(iLoc, :, :); end
+end
 end

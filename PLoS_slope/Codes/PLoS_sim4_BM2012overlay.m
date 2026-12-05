@@ -3,7 +3,7 @@ function PLoS_sim4_BM2012overlay(checkCalib)
 % Meese (2012, JoV 12(10):20) Figure 3a and 3b.
 %
 % The original panels are shown faded; the No Nmul model (fitted template,
-% its own fitted noise parameters) is drawn on top as one dot per location
+% its own fitted noise parameters) is drawn on top as one dot per perifoveal location
 % (mean +/- 1 SEM across observers), coloured as in the manuscript, in the
 % panels' own data coordinates.
 %   (a) beta in external noise vs beta without external noise
@@ -11,10 +11,9 @@ function PLoS_sim4_BM2012overlay(checkCalib)
 %       2D field (varies in orientation and spatial frequency, not in time)
 % The model shown is set by iBshow / tmplShow below.
 %
-% Slopes plotted here are the Weibull beta of the 2AFC-equivalent pC
-% (betaSubjLoc2AFC), NOT the p(yes) beta of the main figure: Baker & Meese's
-% slopes come from 2AFC/2IFC experiments, and a yes/no p(yes) slope (whose
-% lower asymptote is the false-alarm rate) is not on the same scale.
+% Slopes plotted here are the Weibull beta of the psychometric function
+% fitted to p(yes) vs Gabor contrast (betaSubjLoc), the same slope as in the
+% main figure. Baker & Meese's published values are 2AFC/2IFC slopes.
 %
 % Source images (git-ignored, for internal use / reviewer response only):
 %   Figures/BM2012_Fig3a_crop.png, Figures/BM2012_Fig3b_crop.png
@@ -33,11 +32,11 @@ cfg = PLoS_settings();
 S = load(fullfile(cfg.outDir, 'PLoS_PFsim_summary.mat'));
 NM = cfg.noiseModels;
 iBshow = 2; tmplShow = 'fitted';           % No Nmul, fitted template
-% Location colours as in the manuscript (Codes/fxn_analysis_RC_v2/SX_RC1_setting.m, colors_comb).
-colLoc = [0 0 0; 0 .75 0; 0 0 1; 0 .35 0; 1 0 0];
-namesLoc = {'Fovea', 'LHM', 'UVM', 'RHM', 'LVM'}; nL = numel(namesLoc);
-bN = squeeze(S.betaSubjLoc2AFC(cfg.condIdx(iBshow, tmplShow, true), :, :));    % observer x location (2AFC beta)
-b0 = squeeze(S.betaSubjLoc2AFC(cfg.condIdx(iBshow, tmplShow, false), :, :));
+% perifoveal locations only; the summary already holds just cfg.locsShow (fovea dropped in sim3)
+colLoc = cfg.locColors(cfg.locsShow, :);
+nL = numel(cfg.locsShow); assert(size(S.betaSubjLoc, 3) == nL, 'Rerun PLoS_sim3_plotStats');
+bN = squeeze(S.betaSubjLoc(cfg.condIdx(iBshow, tmplShow, true), :, :));    % observer x location (p(yes) beta)
+b0 = squeeze(S.betaSubjLoc(cfg.condIdx(iBshow, tmplShow, false), :, :));
 msem = @(v) deal(mean(v, 'omitnan'), std(v, 'omitnan') / sqrt(sum(~isnan(v))));
 
 % Pixel calibration (600-dpi crops): px = p0 + slope * log2(beta)
@@ -54,16 +53,26 @@ msDot = 24; lwErr = 4;
 
 % ---------- (a) ----------
 Ia = readRGB(fullfile(cfg.figDir, 'BM2012_Fig3a_crop.png'));
+Ia(56:172, 318:470, :) = 255;     % mask the original '(a)' label (combined figure letters it C)
 ax = axes(fig, 'Position', [0.005 0.02 0.585 0.96]); hold(ax, 'on');
 image(ax, Ia, 'AlphaData', alphaImg);
 axis(ax, 'image', 'off'); set(ax, 'YDir', 'reverse');
-for iL = 1:nL
-    [my, sy] = msem(bN(:, iL)); [mx, sx] = msem(b0(:, iL));
-    plot(ax, calA.x([mx-sx mx+sx]), calA.y(my)*[1 1], '-', 'Color', colLoc(iL, :), 'LineWidth', lwErr);
-    plot(ax, calA.x(mx)*[1 1], calA.y([my-sy my+sy]), '-', 'Color', colLoc(iL, :), 'LineWidth', lwErr);
-    plot(ax, calA.x(mx), calA.y(my), 'o', 'MarkerSize', msDot, 'MarkerFaceColor', colLoc(iL, :), ...
-        'MarkerEdgeColor', 'w', 'LineWidth', 2.5);
-end
+% The four perifoveal locations nearly coincide here, so panel (a) shows one
+% empty red star: mean over locations per observer, then mean +/- 1 SEM across
+% observers (cross = SEM in each direction), with red dashed drop lines to both axes.
+oN = mean(bN, 2, 'omitnan'); o0 = mean(b0, 2, 'omitnan');     % observer means over locations
+[myAll, syAll] = msem(oN); [mxAll, sxAll] = msem(o0);
+xAx = calA.x(0.5); yAx = calA.y(0.5);           % left / bottom axis lines of the published panel (beta = 0.5)
+plot(ax, [xAx calA.x(mxAll)], calA.y(myAll)*[1 1], '--', 'Color', [1 0 0], 'LineWidth', 3);
+plot(ax, calA.x(mxAll)*[1 1], [yAx calA.y(myAll)], '--', 'Color', [1 0 0], 'LineWidth', 3);
+plot(ax, calA.x([mxAll-sxAll mxAll+sxAll]), calA.y(myAll)*[1 1], '-', 'Color', [1 0 0], 'LineWidth', lwErr);
+plot(ax, calA.x(mxAll)*[1 1], calA.y([myAll-syAll myAll+syAll]), '-', 'Color', [1 0 0], 'LineWidth', lwErr);
+plot(ax, calA.x(mxAll), calA.y(myAll), 'p', 'MarkerSize', 34, 'MarkerFaceColor', 'w', ...
+    'MarkerEdgeColor', [1 0 0], 'LineWidth', 3);
+% key in the top-left corner (where the original '(a)' label was masked)
+plot(ax, 370, 112, 'p', 'MarkerSize', 34, 'MarkerFaceColor', 'w', 'MarkerEdgeColor', [1 0 0], 'LineWidth', 3);
+text(ax, 430, 112, 'Present study', 'FontSize', 34, 'Color', [1 0 0], 'VerticalAlignment', 'middle', ...
+    'FontName', 'Helvetica');
 if checkCalib
     plot(ax, calA.x([0.5 11]), calA.y([0.5 11]), 'c--');
     plot(ax, calA.x([0.5 11]), calA.y(1.3)*[1 1], 'c--');
@@ -71,6 +80,7 @@ end
 
 % ---------- (b) ----------
 Ib = readRGB(fullfile(cfg.figDir, 'BM2012_Fig3b_crop.png'));
+Ib(36:152, 320:476, :) = 255;     % mask the original '(b)' label (combined figure letters it D)
 ax = axes(fig, 'Position', [0.60 0.02 0.395 0.96]); hold(ax, 'on');
 image(ax, Ib, 'AlphaData', alphaImg);
 axis(ax, 'image', 'off'); set(ax, 'YDir', 'reverse');

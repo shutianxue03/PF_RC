@@ -7,10 +7,9 @@ function PLoS_sim2_predictPF(subjIdx)
 % from the 1000 saved iterations), and for each model variant in cfg.conds
 % (noise model B1-B8 with its own fitted parameters x external noise x template):
 %   DV = template(:)' * energy / DV_scaleFactor        (as in compDV_A12)
-%   -> expected p(yes)(c) = pHit(c), pFA, d'(c), 2AFC pC(c)   (plos_predictPF)
-%   -> Weibull fit to p(yes)(c), guess fixed at pFA: alphaYN, betaYN  (primary)
-%   -> Weibull fit to 2AFC pC(c), guess = 0.5: alpha2AFC, beta2AFC  (for the
-%      comparison with the 2AFC literature, PLoS_sim4_BM2012overlay)
+%   -> expected p(yes)(c) = pHit(c), pFA, d'(c)   (plos_predictPF)
+%   -> Weibull fit to p(yes)(c), guess fixed at pFA: alphaYN, betaYN
+%      (the only slope used anywhere in this pipeline)
 %   -> transducer exponent k from log d' vs log c
 %
 % Validation (per observer x location):
@@ -34,10 +33,6 @@ Eabs   = double(B.E_abs);                                % nT x nChan
 Eprs   = double(reshape(B.E_prs, nC*nT, nChan));         % (nC*nT) x nChan
 EprsCl = double(reshape(B.E_prs_clean, nC*nT, nChan));
 
-% Fixed random pairings for 2AFC (common across observers / conditions)
-rs = RandStream('Threefry', 'Seed', cfg.seed + 1);
-pairIdx = randi(rs, nT, nT, cfg.nPairings2AFC);
-
 nCond = numel(cfg.conds);
 nL = numel(cfg.locs);
 nIt = cfg.nIterUse;
@@ -58,12 +53,8 @@ for iS = subjIdx
     res.alphaYN   = nan(nCond, nL, nIt);   % Weibull on p(yes), guess = pFA
     res.betaYN    = nan(nCond, nL, nIt);
     res.fitOKYN   = false(nCond, nL, nIt);
-    res.alpha2AFC = nan(nCond, nL, nIt);   % Weibull on 2AFC pC, guess = 0.5
-    res.beta2AFC  = nan(nCond, nL, nIt);
-    res.fitOK2AFC = false(nCond, nL, nIt);
     res.kPow   = nan(nCond, nL, nIt);
     res.pYes   = nan(nCond, nL, nIt, nC);  % p(yes | signal present at contrast c) = pHit(c)
-    res.pC2AFC = nan(nCond, nL, nIt, nC);
     res.dprime = nan(nCond, nL, nIt, nC);
     res.pFA    = nan(nCond, nL, nIt);
     res.params = cell(1, 7);   % per noise model B1-B7: nL x nIt x nParams
@@ -124,8 +115,7 @@ for iS = subjIdx
 
         % --- Loop over iterations
         A_ = nan(nCond, nIt); B_ = A_; K_ = A_; F_ = A_; OK_ = false(nCond, nIt);
-        A2_ = A_; B2_ = A_; OK2_ = OK_;
-        PC_ = nan(nCond, nIt, nC); DP_ = PC_; PY_ = PC_;
+        DP_ = nan(nCond, nIt, nC); PY_ = DP_;
         dPredAt = nan(1, nIt); sRatio = nan(1, nIt);
         prmUse = cellfun(@(x) x(itUse, :), prm, 'UniformOutput', false);
         tmplUse = tmpl(itUse, :); sclUse = scl(itUse);
@@ -149,35 +139,32 @@ for iS = subjIdx
                 critB1 = prmUse{1}(ii, 4);
                 if iB <= 7, pB = prmUse{iB}(ii, :); else, pB = []; end
                 [Nmul, Nadd, Nshared, crit] = plos_noiseParams(iB, pB, critB1);
-                o = plos_predictPF(dvA, dvP, Nmul, Nadd, Nshared, crit, pairIdx);
-                [a, b, ok] = plos_fitWeibull(cst, o.pHit, nT, o.pFA, cfg.PF_lapse);            % p(yes)
-                [a2, b2, ok2] = plos_fitWeibull(cst, o.pC2AFC, nT, cfg.PF_guess2AFC, cfg.PF_lapse); % 2AFC
+                o = plos_predictPF(dvA, dvP, Nmul, Nadd, Nshared, crit);
+                [a, b, ok] = plos_fitWeibull(cst, o.pHit, nT, o.pFA, cfg.PF_lapse);   % p(yes) vs contrast
                 sel = o.dprime > cfg.dprimeRange_powerLaw(1) & o.dprime < cfg.dprimeRange_powerLaw(2);
                 k = nan;
                 if nnz(sel) >= 3
                     pp = polyfit(log(cst(sel)'), log(o.dprime(sel)), 1); k = pp(1);
                 end
                 A_(iCnd, ii) = a; B_(iCnd, ii) = b; K_(iCnd, ii) = k; OK_(iCnd, ii) = ok;
-                A2_(iCnd, ii) = a2; B2_(iCnd, ii) = b2; OK2_(iCnd, ii) = ok2;
                 F_(iCnd, ii) = o.pFA;
-                PY_(iCnd, ii, :) = o.pHit; PC_(iCnd, ii, :) = o.pC2AFC; DP_(iCnd, ii, :) = o.dprime;
+                PY_(iCnd, ii, :) = o.pHit; DP_(iCnd, ii, :) = o.dprime;
                 if iCnd == 1 % V3: full model, d' at the observer's own contrast
                     dPredAt(ii) = interp1(log(cst), o.dprime, log(cSubj));
                 end
             end
         end
         res.alphaYN(:, iL, :) = A_; res.betaYN(:, iL, :) = B_; res.fitOKYN(:, iL, :) = OK_;
-        res.alpha2AFC(:, iL, :) = A2_; res.beta2AFC(:, iL, :) = B2_; res.fitOK2AFC(:, iL, :) = OK2_;
         res.kPow(:, iL, :) = K_; res.pFA(:, iL, :) = F_;
-        res.pYes(:, iL, :, :) = PY_; res.pC2AFC(:, iL, :, :) = PC_; res.dprime(:, iL, :, :) = DP_;
+        res.pYes(:, iL, :, :) = PY_; res.dprime(:, iL, :, :) = DP_;
         for iB = 1:7, res.params{iB}(iL, :, :) = prmUse{iB}; end
         res.dprimeObs(iL, :) = dObs(itUse);
         res.dprimePredAtCst(iL, :) = dPredAt;
         res.val.scaleRatio(iL, :) = sRatio;
 
         iNoNmul = cfg.condIdx(2, 'fitted', true);
-        fprintf('  L%d: c=%.3f | No Nmul: pFA=%.3f beta p(yes)=%.2f beta 2AFC=%.2f | d''pred=%.2f vs obs=%.2f | E-corr abs=%.3f prs=%.3f | scale ratio=%.2f\n', ...
-            L, cSubj, median(F_(iNoNmul, :)), median(B_(iNoNmul, :)), median(B2_(iNoNmul, :)), median(dPredAt), median(dObs(itUse)), ...
+        fprintf('  L%d: c=%.3f | No Nmul: pFA=%.3f beta p(yes)=%.2f | d''pred=%.2f vs obs=%.2f | E-corr abs=%.3f prs=%.3f | scale ratio=%.2f\n', ...
+            L, cSubj, median(F_(iNoNmul, :)), median(B_(iNoNmul, :)), median(dPredAt), median(dObs(itUse)), ...
             res.val.corrEabs(iL), res.val.corrEprs(iL), median(sRatio));
     end
     res.fracClip = B.fracClip_mean;

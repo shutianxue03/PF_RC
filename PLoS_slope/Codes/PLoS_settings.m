@@ -22,7 +22,11 @@ cfg.dataNOM  = fullfile(cfg.projRoot, 'Data_Human', 'Data_NOM_Trialwise_1919');
 %% Observers / conditions (must match SX_analysis5_NOM_trialWise.m, iRun = 4)
 cfg.subjList = {'YK', 'SP', 'SX', 'LS', 'RE', 'MD', 'HL', 'FH', 'HA', 'DT', 'DU', 'SR'};
 cfg.nblocks  = [200, 240, 210, 240, 220, 220, 220, 205, 210, 205, 205, 195];
-cfg.locs     = 1:5;           % single locations
+cfg.locs     = 1:5;           % single locations (simulated)
+cfg.locsShow = 2:5;           % locations analysed and plotted: perifoveal only (L1 = fovea excluded)
+% Location names and colours as in the manuscript (Codes/fxn_analysis_RC_v2/SX_RC1_setting.m, colors_comb)
+cfg.locNames  = {'Fovea', 'LHM', 'UVM', 'RHM', 'LVM'};
+cfg.locColors = [0 0 0; 0 .75 0; 0 0 1; 0 .35 0; 1 0 0];
 cfg.nIter    = 200;           % iterations per job in the saved NOM outputs
 cfg.jobs     = 1:5;           % 5 jobs x 200 = 1000 resampling iterations
 cfg.iModelA  = 1;             % RC-derived template
@@ -33,16 +37,13 @@ cfg.nIterUse = 100;           % resampling iterations used per observer x locati
 cfg.cstGrid  = logspace(log10(0.05), log10(1.0), 20);
 cfg.nTrials  = 2000;          % noise samples per contrast level (shared across levels)
 cfg.seed     = 20261203;
-cfg.nPairings2AFC = 10;       % random signal/noise pairings per signal trial for 2AFC pC
 
 %% Psychometric-function fitting
-% Primary: p(yes) vs contrast (the yes/no task the observers did). The
+% The only psychometric function fitted: p(yes) vs Gabor contrast (the
+% yes/no task the observers did). The
 % Weibull's lower asymptote (guess rate) is fixed, per observer x location x
 % iteration x model variant, at that variant's predicted false-alarm rate
 % p(yes | signal absent), which is set by the fitted criterion.
-% Secondary: 2AFC-equivalent pC vs contrast (guess = 0.5), kept because the
-% literature slopes (Baker & Meese, 2012) are 2AFC/2IFC slopes.
-cfg.PF_guess2AFC = 0.5;
 cfg.PF_lapse = 0;             % expected (noise-free) proportions -> no lapse needed
 cfg.dprimeRange_powerLaw = [0.2, 3];  % d' range used to estimate the transducer exponent
 
@@ -83,7 +84,7 @@ for iT = 1:2
 end
 cfg.condIdx = @(iB, tmpl, ext) find([cfg.conds.iModelB] == iB & strcmp({cfg.conds.template}, tmpl) & [cfg.conds.extNoise] == ext);
 
-%% Literature reference values for the Weibull slope (2AFC contrast detection)
+%% Literature reference values for the Weibull slope (from 2AFC/2IFC studies; our slopes are p(yes) slopes)
 % Verified against Baker & Meese (2012, JoV 12(10):20), Experiment 1 and Fig. 3a:
 %  - beta without external noise "typical values of around 3-4" (Mayer &
 %    Tyler, 1986; Meese et al., 2006); geometric mean over 18 studies 3.03.
