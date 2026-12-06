@@ -1,0 +1,54 @@
+PLoS efficiency analysis (2026-12-04 16:31)
+Observers: 12. Human d' = mean of per-session d' (as in Fig 3C); model observers d_a = sqrt(2) z(AUC).
+Ideal: best of three quadrature-energy templates per contrast; fraction of Gabor energy in the noise band = 0.9999.
+Template observers whose d_a never reached the human d' (NaN iterations): 192 of 12000.
+
+  Excluded from template/internal-noise efficiency (> 10% NaN iterations): DU LHM (89/200)
+  Excluded from template/internal-noise efficiency (> 10% NaN iterations): LS LVM (91/200)
+
+== Efficiency (total) ==
+  per location (geometric mean for eta/CS, else mean; across observers):
+    Fovea 0.1128 | LHM 0.08087 | UVM 0.07299 | RHM 0.08321 | LVM 0.08497 |
+  RM ANOVA over 5 locations (log10): F(4,44) = 8.99, p = 0.0000
+  HVA (HM vs VM)       t(11) =   0.62, p = 0.5454, perm p = 0.5481; median asymmetry index =    1.1%
+  VMA (LVM vs UVM)     t(11) =   1.81, p = 0.0974, perm p = 0.1006; median asymmetry index =    7.9%
+  Fovea vs perifovea   t(11) =   7.47, p = 0.0000, perm p = 0.0006; median asymmetry index =   14.7%
+== Template efficiency ==
+  per location (geometric mean for eta/CS, else mean; across observers):
+    Fovea 0.1987 | LHM 0.1431 | UVM 0.1348 | RHM 0.1534 | LVM 0.1533 |
+  RM ANOVA over 5 locations (log10): F(4,36) = 4.49, p = 0.0048
+  HVA (HM vs VM)       t(9) =  -0.36, p = 0.7287, perm p = 0.7238; median asymmetry index =   -3.0%
+  VMA (LVM vs UVM)     t(10) =   1.27, p = 0.2330, perm p = 0.2340; median asymmetry index =    4.1%
+  Fovea vs perifovea   t(9) =   7.13, p = 0.0001, perm p = 0.0015; median asymmetry index =   14.8%
+== Internal-noise efficiency ==
+  per location (geometric mean for eta/CS, else mean; across observers):
+    Fovea 0.568 | LHM 0.5641 | UVM 0.5416 | RHM 0.5426 | LVM 0.5375 |
+  RM ANOVA over 5 locations (log10): F(4,36) = 0.39, p = 0.8118
+  HVA (HM vs VM)       t(9) =   2.19, p = 0.0561, perm p = 0.0288; median asymmetry index =    3.4%
+  VMA (LVM vs UVM)     t(10) =  -0.03, p = 0.9767, perm p = 0.9792; median asymmetry index =   -2.7%
+  Fovea vs perifovea   t(9) =   0.58, p = 0.5765, perm p = 0.5944; median asymmetry index =    3.3%
+== Efficiency (total; d' pooled over trials, sensitivity check) ==
+  per location (geometric mean for eta/CS, else mean; across observers):
+    Fovea 0.1052 | LHM 0.07633 | UVM 0.06711 | RHM 0.07758 | LVM 0.07882 |
+  RM ANOVA over 5 locations (log10): F(4,44) = 8.97, p = 0.0000
+  HVA (HM vs VM)       t(11) =   0.82, p = 0.4304, perm p = 0.4373; median asymmetry index =    1.6%
+  VMA (LVM vs UVM)     t(11) =   1.95, p = 0.0766, perm p = 0.0744; median asymmetry index =    7.7%
+  Fovea vs perifovea   t(11) =   7.25, p = 0.0000, perm p = 0.0004; median asymmetry index =   15.6%
+== Contrast sensitivity ==
+  per location (geometric mean for eta/CS, else mean; across observers):
+    Fovea 3.003 | LHM 2.574 | UVM 2.31 | RHM 2.581 | LVM 2.505 |
+  RM ANOVA over 5 locations (log10): F(4,44) = 33.28, p = 0.0000
+  HVA (HM vs VM)       t(11) =   3.11, p = 0.0099, perm p = 0.0077; median asymmetry index =    2.7%
+  VMA (LVM vs UVM)     t(11) =   4.40, p = 0.0011, perm p = 0.0010; median asymmetry index =    3.0%
+  Fovea vs perifovea   t(11) =   8.91, p = 0.0000, perm p = 0.0006; median asymmetry index =    8.6%
+== d' (mean over sessions) ==
+  per location (geometric mean for eta/CS, else mean; across observers):
+    Fovea 1.137 | LHM 1.123 | UVM 1.221 | RHM 1.147 | LVM 1.214 |
+  RM ANOVA over 5 locations: F(4,44) = 1.55, p = 0.2052
+  HVA (HM vs VM)       t(11) =  -2.63, p = 0.0234, perm p = 0.0233; median asymmetry index =    NaN%
+  VMA (LVM vs UVM)     t(11) =  -0.11, p = 0.9181, perm p = 0.9175; median asymmetry index =    NaN%
+  Fovea vs perifovea   t(11) =  -1.18, p = 0.2640, perm p = 0.2864; median asymmetry index =    NaN%
+
+Within-observer Pearson r across the 5 locations, log10(eta_total) vs log10(CS): median 0.834 (range 0.184 to 0.991)
+d' pooled over trials vs mean over sessions: r = 0.979, mean difference (pooled - sessions) -0.065
+log10 eta_total, pooled-d' version vs session version: r = 0.992, median ratio 0.944
