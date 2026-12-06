@@ -1,7 +1,7 @@
 function fxn_drawCorrAsym( ...
     X_allIter_allSubj, Y_allIter_allSubj, colors, flag_UseRUseRho, flag_CIrange, x_ticks, y_ticks, ...
     x_ticklabels, y_ticklabels, flag_plotIdvdCI, flag_plotUnikSymbol, ...
-    str_title, markers_allSubj, flag_plotPurpose)
+    str_title, markers_allSubj, flag_plotPurpose, nPerm_in)
 
 % =========================================================================
 % fxn_drawCorrAsym (REVISED)
@@ -40,6 +40,7 @@ end
 
 CI68 = 0.68;     % per-point CI bars in plot (from iterations)
 nPerm = 1e4;
+if exist('nPerm_in', 'var') && ~isempty(nPerm_in), nPerm = nPerm_in; end   % optional last input (PLoS checks use 1e3)
 nBoot = 1e4;
 seedPerm = 1;
 seedBoot = 2;

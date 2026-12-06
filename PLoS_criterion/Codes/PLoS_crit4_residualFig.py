@@ -4,7 +4,7 @@ for each criterion source (c_SDT, c_NOM).
 Inputs (from PLoS_criterion/Outputs):
   PLoS_crit_summary.csv       per-observer criterion values (notes column)
   PLoS_crit3_partialCorr.mat  per-observer asymmetry medians (res.S0.x_med, y_med)
-Outputs (PLoS_criterion/Figures): cSDT_residual.png, cNOM_residual.png
+Outputs (PLoS_criterion/Figures): cSDT_residual.png (no c_NOM figure, to avoid confusion)
 
 Partial rho = Pearson r of rank residuals after regressing each variable on
 rank(criterion difference); p from a Freedman-Lane permutation on ranks
@@ -92,7 +92,7 @@ def draw_asym(ax, x, y, S0, nBoot=10000, seed=2):
 
 m = sio.loadmat(os.path.join(out_dir, 'PLoS_crit3_partialCorr.mat'), squeeze_me=True, struct_as_record=False)
 res = m['res']
-for src, label, unit in [('cSDT', 'c$_{SDT}$', 'z units'), ('cNOM', 'c$_{NOM}$', 'a.u.')]:
+for src, label, unit in [('cSDT', 'c$_{SDT}$', 'z units')]:
     crit = load_crit(src)
     fig, axs = plt.subplots(4, 4, figsize=(15, 14.5)); row = 0; rowInfo = []
     for ia, asym in enumerate(['HVA', 'VMA']):

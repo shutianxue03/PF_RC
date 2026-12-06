@@ -29,11 +29,11 @@ function [corrStats, res, partialC] = crit_plotCorrAsym(cfg, res, A, measY, file
 %     location schematics (cfg.schematicDir, cfg.schematicFiles) above each
 %     column. Its panels are copies of the full figure's panels, so both
 %     figures show identical statistics.
-%     A last column shows step 3 of the partial Spearman correlation (as in
-%     analysis 3 and the residual figure) for cfg.compactPartialAsym only:
-%     rank residuals of the CS asymmetry vs rank residuals of the row's
-%     measure asymmetry, after regressing each on rank(criterion difference).
-%     Tails and CIs from cfg.compactPartial.
+%     Drawn by plos_compactFig (shared with PLoS_tuningxIN); statistics in shaded
+%     boxes below the panels. Column D (cfg.compactPartialAsym only): rank residuals
+%     of the CS asymmetry vs the row's measure asymmetry after regressing each on
+%     rank(difference of this figure's criterion); box = zero-order rho ->
+%     controlling for difference in c -> partial rho.
 % Tails of the asymmetry rows (paper's rule, SX_analysis5_NOM_trialWise
 % section 11): for each column, if the location-level (top-row) Pearson
 % permutation p < .05, the HVA and VMA correlations are one-tailed with 90%
@@ -44,8 +44,8 @@ function [corrStats, res, partialC] = crit_plotCorrAsym(cfg, res, A, measY, file
 %   corrStats(iY): PearsonR, SpearmanRho as returned by fxn_drawCorr
 %                  ([observed, CI lower, CI upper, permutation p]); empty if no Lc
 %   res          : asymmetry statistics after the tail rule (S.tail, S.CI_level updated)
-%   partialC(k)  : step-3 partial statistics of the compact figure (field, asym, SP from
-%                  crit_partialSpearman); empty without the compact figure
+%   partialC(k)  : column D statistics of the compact figure (field, asym, S0 = zero-order
+%                  CS-asymmetry rho, SP = partial controlling for the criterion difference)
 
 if nargin < 6 || isempty(xv)
     xAll_ = crit_xVersions(nan); xv = xAll_(1);
@@ -85,16 +85,12 @@ fxn_twoLines = @(s) local_twoLines(s);
 hasCompact = hasTop && nargin >= 8 && ~isempty(compact);
 if hasCompact
     colsC = find(ismember({measY.field}, compact.fields));     % kept measures, in measY order
-    iPA = find(strcmp({A.name}, cfg.compactPartialAsym), 1);  % asymmetry of the step-3 column
+    iPA = find(strcmp({A.name}, cfg.compactPartialAsym), 1);  % asymmetry of column D
     nColC = 1 + nAsym + 1; nRowC = numel(colsC);
-    hTopC = 340; hIcon = 240;                                 % top margin holds the schematics and axis exponents
-    wFigC = wLeft + nColC*wPanel + (nColC - 1)*wGap + wRight;
-    hFigC = hTopC + nRowC*hPanel + (nRowC - 1)*hGap + hBottom;
-    figC = figure('Position', [50 50 wFigC hFigC], 'Color', 'w', 'Visible', cfg.figVisible);
-    fxn_posC = @(iRow, iCol) [(wLeft + (iCol - 1)*(wPanel + wGap))/wFigC, ...
-        1 - (hTopC + iRow*hPanel + (iRow - 1)*hGap)/hFigC, wPanel/wFigC, hPanel/hFigC];
-    fxn_copyC = @(ax, iY, iCol) set(copyobj(ax, figC), 'Units', 'normalized', ...
-        'Position', fxn_posC(find(colsC == iY, 1), iCol));
+    % panels of the full figure are copied into a hidden holder figure; the compact figure is
+    % drawn by plos_compactFig (shared with PLoS_tuningxIN, so both have the same format)
+    figH = figure('Visible', 'off');
+    fxn_copyC = @(ax, iY, iCol) set(copyobj(ax, figH), 'Tag', sprintf('compact_%d_%d', find(colsC == iY, 1), iCol));
 end
 
 %% Top row: location-level correlations (fxn_drawCorr)
@@ -115,7 +111,7 @@ if hasTop
         if ndims(Y) == 2, Y = repmat(Y, [1, 1, nIter]); end    %#ok<ISMAT>
         % Same call as SX_analysis5_NOM_trialWise (flag_UseRUseRho_corr = 'useR', no centering, no per-point CI)
         [PearsonR, SpearmanRho] = fxn_drawCorr(X, Y, colorsLoc, 'useR', [], [], [], [], 0, 0, 0, '', ...
-            markers_allSubj, nIter, 'paper');
+            markers_allSubj, nIter, 'paper', cfg.nPerm);
         corrStats(iY).PearsonR = PearsonR; corrStats(iY).SpearmanRho = SpearmanRho; %#ok<AGROW>
         figSrc = gcf; axSrc = findobj(figSrc, 'Type', 'axes');
         ax = copyobj(axSrc(1), fig);
@@ -255,30 +251,53 @@ for iG = 1:min(numel(edges) - 1, numel(secTitles))
         'HorizontalAlignment', 'center', 'VerticalAlignment', 'middle', 'EdgeColor', 'none', ...
         'FitBoxToText', 'off');
 end
-exportgraphics(fig, fileOut, 'Resolution', 200);
+if ~isempty(fileOut), exportgraphics(fig, fileOut, 'Resolution', 200); end   % empty: statistics only, no figure
 close(fig);
 
-%% Compact figure: step 3 of the partial correlation (one asymmetry), schematics, save
-partialC = struct('field', {}, 'asym', {}, 'SP', {});
+%% Compact figure (plos_compactFig): rows = kept measures; A = location level, B = HVA, C = VMA
+% Statistics in a shaded box below each panel. B and C: the panel's rho, as in the full figure
+% (no partial: their x, the shifted-criterion asymmetry, is nearly a monotone function of the
+% criterion difference). D: the CS-asymmetry correlation, zero-order -> controlling for c -> partial.
+partialC = struct('field', {}, 'asym', {}, 'S0', {}, 'SP', {});
 if hasCompact
     iCS = find(strcmp({measY.field}, 'CS'), 1);
     nmP = A(iPA).name;
-    z = A(iPA).crit_A(:) - A(iPA).crit_B(:);                    % criterion difference A - B (medians across iterations for c_NOM)
+    if any(strcmp({A.critSrc}, 'NOM')), cTex = '$c_{NOM}$'; else, cTex = '$c_{SDT}$'; end
+    zP = A(iPA).crit_A(:) - A(iPA).crit_B(:);                  % criterion difference A - B (medians across iterations for c_NOM)
     xCS = res(iPA, iCS).S.y_med(:);                            % CS asymmetry, per observer
-    rz = tiedrank(z); Zr = [ones(numel(rz), 1), rz];
-    fxn_res = @(v) tiedrank(v) - Zr*(Zr \ tiedrank(v));       % rank residual after regressing on rank(z)
+    rz = tiedrank(zP); Zr = [ones(numel(rz), 1), rz];
+    fxn_res = @(v) tiedrank(v) - Zr*(Zr \ tiedrank(v));      % rank residual after regressing on rank(z)
+    fmt = '$\\rho_{%.0f}=[%+.2f, %+.2f],\\ %s$';
+    P = struct('ax', cell(nRowC, nColC), 'xlab', [], 'ylab', [], 'stat', [], 'Lx', [], 'Ly', []);
     for iR = 1:nRowC
         iY = colsC(iR);
+        lab = strrep(measY(iY).label, 'internal ', '');
+        % A: location level
+        P(iR, 1).ax = findobj(figH, 'Tag', sprintf('compact_%d_%d', iR, 1));
+        PR = corrStats(iY).PearsonR;
+        P(iR, 1).stat = {sprintf('$r_{95}=[%+.2f, %+.2f],\\ %s$', PR(2), PR(3), local_pStr(PR(4)))};
+        P(iR, 1).xlab = xv.xlabelTop;
+        P(iR, 1).ylab = strrep(measY(iY).labelTop, 'internal ', '');
+        for iA = 1:nAsym
+            S0 = res(iA, iY).S;                                    % the panel's own rho
+            P(iR, 1 + iA).ax = findobj(figH, 'Tag', sprintf('compact_%d_%d', iR, 1 + iA));
+            P(iR, 1 + iA).stat = {sprintf(fmt, S0.CI_level*100, S0.rho_lb, S0.rho_ub, local_pStr(S0.p))};
+            P(iR, 1 + iA).Lx = [S0.x_med(:); 0];
+            if any(S0.y_ub68 - S0.y_lb68 > 0), P(iR, 1 + iA).Ly = [S0.y_lb68; S0.y_ub68; 0];
+            else, P(iR, 1 + iA).Ly = [S0.y_med(:); 0]; end
+            P(iR, 1 + iA).xlab = sprintf(xv.xlabel1, A(iA).name);
+            P(iR, 1 + iA).ylab = sprintf('%s of %s (%%)', A(iA).name, lab);
+        end
+        % D: partial correlation, CS asymmetry vs this row's measure asymmetry (asymmetry nmP)
         yM = res(iPA, iY).S.y_med(:);
         kP = find(strcmp({cfg.compactPartial.field}, measY(iY).field), 1);
         if isempty(kP), tailP = 'both'; ciP = cfg.CI95; else, tailP = cfg.compactPartial(kP).tail; ciP = cfg.compactPartial(kP).CI; end
-        SP = crit_partialSpearman(xCS, yM, z, ciP, tailP, cfg);
-        partialC(end + 1) = struct('field', measY(iY).field, 'asym', nmP, 'SP', SP); %#ok<AGROW>
+        S0 = crit_corrAsymStats(xCS(:)', yM(:)', ciP, tailP, cfg);   % zero-order (paper)
+        SP = crit_partialSpearman(xCS, yM, zP, ciP, tailP, cfg);
+        partialC(end + 1) = struct('field', measY(iY).field, 'asym', nmP, 'S0', S0, 'SP', SP); %#ok<AGROW>
         ex = fxn_res(xCS); ey = fxn_res(yM);
-
-        ax = axes(figC, 'Position', fxn_posC(iR, nColC)); hold(ax, 'on'); box(ax, 'on');
-        % Least-squares line with 68% bootstrap band (observers resampled, as in the asymmetry panels)
-        rng(cfg.seedBoot, 'twister');
+        ax = axes(figH); hold(ax, 'on'); box(ax, 'on');
+        rng(cfg.seedBoot, 'twister');                          % 68% bootstrap band of the LS line (as the asymmetry panels)
         ind_allBoot = randi(cfg.nSubj, [cfg.nBoot, cfg.nSubj]);
         x_lm = linspace(min(ex), max(ex), 200);
         yfit = nan(cfg.nBoot, numel(x_lm));
@@ -292,83 +311,22 @@ if hasCompact
         xline(ax, 0, '--', 'Color', ones(1,3)/2, 'LineWidth', wd_ref);
         yline(ax, 0, '--', 'Color', ones(1,3)/2, 'LineWidth', wd_ref);
         plot(ax, ex, ey, 'o', 'MarkerFaceColor', 'k', 'MarkerEdgeColor', 'w', 'MarkerSize', sz_marker, 'LineWidth', wd_border/2);
-        yr = max(ey) - min(ey); xr = max(ex) - min(ex);
-        ylim(ax, [min(ey) - 0.45*yr, max(ey) + 0.10*yr]);
-        xlim(ax, [min(ex) - 0.10*xr, max(ex) + 0.10*xr]);
-        xticks(ax, local_ticks3(xlim(ax))); yticks(ax, local_ticks3(ylim(ax)));
-        axis(ax, 'square');
-        set(ax, 'FontSize', fsz_ticks, 'LineWidth', wd_border, 'Layer', 'top', 'XTickLabelRotation', 0);
-        xlabel(ax, {sprintf('Residual of CS %s', nmP)}, 'FontSize', fsz_label);
-        ylabel(ax, fxn_twoLines(sprintf('Residual %s %s', measY(iY).label, nmP)), 'FontSize', fsz_label);
-        str = sprintf('$\\rho_{%.0f}=[%+.2f, %+.2f]$\n$p=%.3f$', SP.CI_level*100, SP.rho_lb, SP.rho_ub, SP.p);
-        text(ax, 0.04, 0.03, str, 'Units', 'normalized', 'HorizontalAlignment', 'left', ...
-            'VerticalAlignment', 'bottom', 'FontSize', sz_text, 'Interpreter', 'latex', ...
-            'BackgroundColor', 'w', 'EdgeColor', 'none');
+        P(iR, nColC).ax = ax; P(iR, nColC).Lx = [ex; 0]; P(iR, nColC).Ly = [ey; 0];
+        P(iR, nColC).xlab = sprintf('Residual of CS %s', nmP);
+        P(iR, nColC).ylab = sprintf('Residual of %s %s', lab, nmP);
+        P(iR, nColC).stat = {sprintf(fmt, S0.CI_level*100, S0.rho_lb, S0.rho_ub, local_pStr(S0.p)); ...
+            ['$\downarrow$ controlling for difference in ' cTex]; ...
+            sprintf(fmt, SP.CI_level*100, SP.rho_lb, SP.rho_ub, local_pStr(SP.p))};
     end
     iconFiles = [{cfg.schematicFiles.top}, cellfun(@(n) cfg.schematicFiles.(n), {A.name}, 'UniformOutput', false), ...
         {cfg.schematicFiles.(nmP)}];
-    for iCol = 1:nColC
-        pC = fxn_posC(1, iCol);
-        axI = axes(figC, 'Position', [pC(1) + (pC(3) - hIcon/wFigC)/2, 1 - (30 + hIcon)/hFigC, ...
-            hIcon/wFigC, hIcon/hFigC]);
-        image(axI, imread(fullfile(cfg.schematicDir, iconFiles{iCol})));
-        axis(axI, 'image', 'off');
-    end
-    %% Compact y-labels: one line, no "internal"; "additive" -> "ADD." only where the full
-    % label does not fit the panel height; then a common smaller font if still needed
-    axC = gobjects(nRowC, nColC); yStr = cell(nRowC, nColC);
-    allAx = findobj(figC, 'Type', 'axes');
-    for iR = 1:nRowC
-        lab = strrep(measY(colsC(iR)).label, 'internal ', '');
-        labTop = strrep(measY(colsC(iR)).labelTop, 'internal ', '');
-        for iCol = 1:nColC
-            pW = fxn_posC(iR, iCol);
-            k = find(arrayfun(@(a) norm(get(a, 'Position') - pW) < 1e-6, allAx), 1);
-            axC(iR, iCol) = allAx(k);
-            if iCol == 1
-                yStr{iR, iCol} = labTop;
-            elseif iCol <= 1 + nAsym
-                yStr{iR, iCol} = sprintf('%s of %s (%%)', A(iCol - 1).name, lab);
-            else
-                yStr{iR, iCol} = sprintf('Residual of %s %s', lab, nmP);
-            end
-        end
-    end
-    fxn_fits = @(a) local_yLabelFits(a);
-    fszC = fsz_label;
-    for iR = 1:nRowC
-        for iCol = 1:nColC
-            ylabel(axC(iR, iCol), yStr{iR, iCol}, 'FontSize', fszC);
-            if ~fxn_fits(axC(iR, iCol))
-                yStr{iR, iCol} = regexprep(yStr{iR, iCol}, '[Aa]dditive', 'add.');
-                ylabel(axC(iR, iCol), yStr{iR, iCol}, 'FontSize', fszC);
-            end
-        end
-    end
-    while fszC > 30 && ~all(arrayfun(fxn_fits, axC(:)))
-        fszC = fszC - 2;
-        for a = axC(:)', a.YLabel.FontSize = fszC; end
-    end
-    % x-labels the same size as the y-labels; both moved a little further from the tick labels
-    for a = axC(:)'
-        a.XLabel.FontSize = fszC;
-        a.XLabel.Units = 'normalized'; a.YLabel.Units = 'normalized';
-        a.XLabel.Position(2) = a.XLabel.Position(2) - 0.05;
-        a.YLabel.Position(1) = a.YLabel.Position(1) - 0.05;
-    end
-    drawnow;
-    %% Panel letters A-D above the columns, left-aligned with each column's y-label
-    for iCol = 1:nColC
-        a = axC(1, iCol); pA = get(a, 'Position');
-        e = a.YLabel.Extent;                                   % normalized to the axes
-        xL = pA(1) + e(1)*pA(3);                               % left edge of the y-label, figure units
-        annotation(figC, 'textbox', [xL - 0.005, 1 - 150/hFigC, 120/wFigC, 140/hFigC], ...
-            'String', char('A' + iCol - 1), 'FontSize', 72, 'FontWeight', 'bold', 'FontName', 'Helvetica', ...
-            'EdgeColor', 'none', 'VerticalAlignment', 'top', 'HorizontalAlignment', 'left', 'Margin', 0);
-    end
-    exportgraphics(figC, compact.fileOut, 'Resolution', 200);
-    close(figC);
+    plos_compactFig(P, fullfile(cfg.schematicDir, iconFiles), compact.fileOut, cfg.figVisible);
+    close(figH);
 end
+end
+
+function s = local_pStr(p)
+if p < 0.001, s = 'p<0.001'; else, s = sprintf('p=%.3f', p); end
 end
 
 function ok = local_yLabelFits(ax)

@@ -1,7 +1,7 @@
 function [PearsonR, SpearmanRho] = fxn_drawCorr( ...
     X_allIter_allSubj, Y_allIter_allSubj, colors, flag_UseRUseRho, x_ticks, y_ticks, ...
     x_ticklabels, y_ticklabels, flag_zeroMean, flag_plotIdvdCI, ...
-    flag_plotUnikSymbol, str_title, markers_allSubj, nIter, flag_plotPurpose)
+    flag_plotUnikSymbol, str_title, markers_allSubj, nIter, flag_plotPurpose, nPerm_in)
 
 % =========================================================================
 % fxn_drawCorr
@@ -42,6 +42,7 @@ end
 CI68 = .68; % per-point CI bars (X/Y across iterations) if flag_plotIdvdCI==1
 CI95 = .95; % CIs reported for correlations and regression bands
 nPerm = 1e4;
+if exist('nPerm_in', 'var') && ~isempty(nPerm_in), nPerm = nPerm_in; end   % optional last input (PLoS checks use 1e3)
 nBoot = 1e4;
 seedPerm = 1;
 seedBoot = 2;
@@ -148,7 +149,7 @@ rho_perm_allCond = nan(nPerm,nCond);
 % Pregenerate subj indices
 rng(seedPerm, 'twister');
 indRand_allPerm = zeros(nPerm, nSubj, 'uint16');
-parfor iPerm = 1:nPerm
+for iPerm = 1:nPerm   % not parfor: workers ignore rng(seedPerm), so p would change between runs (as fxn_drawBars / fxn_drawCorrAsym)
     indRand_allPerm(iPerm, :) = uint16(randperm(nSubj));
 end
 

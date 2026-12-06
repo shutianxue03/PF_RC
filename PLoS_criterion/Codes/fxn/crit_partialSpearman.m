@@ -29,6 +29,14 @@ Z = [ones(n, 1), rz];
 ry_hat = Z * (Z \ ry);
 ey = ry - ry_hat;
 ex = rx - Z * (Z \ rx);
+if max(abs(ex)) < 1e-8*n
+    % x has the same ranks as z (x is a monotone function of z): nothing is left of x
+    % after controlling for z, and the partial correlation is undefined
+    S = struct('rho_obs', nan, 'rho_bootMed', nan, 'rho_lb', nan, 'rho_ub', nan, ...
+        'p', nan, 'p_L', nan, 'p_2', nan, 'p_R', nan, 'tail', type_tail, 'CI_level', CI_level, ...
+        'n', n, 'nBootValid', 0, 'undefined', true);
+    return
+end
 
 rng(cfg.seedPerm, 'twister');
 indRand_allPerm = zeros(cfg.nPerm, n, 'uint16');
@@ -65,10 +73,11 @@ switch lower(type_tail)
     case 'both',  p = p_2;
     case 'right', p = p_R;
     case 'left',  p = p_L;
+    case 'min',   p = min(p_L, p_R);   % one-tailed in the observed direction (fxn_drawCorrAsym)
     otherwise, error('Unknown tail: %s', type_tail);
 end
 
 S = struct('rho_obs', rho_obs, 'rho_bootMed', rho_bootMed, 'rho_lb', rho_lb, 'rho_ub', rho_ub, ...
     'p', p, 'p_L', p_L, 'p_2', p_2, 'p_R', p_R, 'tail', type_tail, 'CI_level', CI_level, ...
-    'n', n, 'nBootValid', nBootValid);
+    'n', n, 'nBootValid', nBootValid, 'undefined', false);
 end

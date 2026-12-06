@@ -268,5 +268,11 @@ Connected to parallel pool with 10 workers.
 
 
  *** n=12 efficiency nBoot=1000 L653 ***
+
+
+ *** n=12 efficiency nBoot=1000 L67 (combined) ***
+
+
+ *** n=12 efficiency nBoot=1000 L53 (combined) ***
 Fig 3C efficiency panels saved to /Users/shutianxue/GitHubMacbook/PF_RC/PLoS_efficiency/Figures/Fig3C
 Parallel pool using the 'Processes' profile is shutting down.

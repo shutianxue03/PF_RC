@@ -48,6 +48,7 @@ It also uses `PLoS_slope/Codes/fxn` (filter matrices, energy).
 
 - `Figures/PLoS_Fig_eff_Fig3C.png`: CS | d′ | efficiency per location. The efficiency panel is the proposed addition to Fig 3C.
 - `Figures/Fig3C/n12_L{653,67,53,18}_efficiency.png`: efficiency panels in the Fig 3C format, one per location set, as for d′. Bars are over observers; each observer's value is the median over the 1,000 session bootstraps. Combined locations average the single locations within each bootstrap.
+- `Figures/Fig3C/n12_L67L53_efficiency_icons.png`: HM vs VM (left) and LVM vs UVM (right) in one figure, labelled HVA and VMA on top, with no title and the Fig 3 location diagrams (`Figures/Schematic/Size_sz100`) as x tick labels.
 - `Figures/PLoS_Fig_eff_split.png`: total, template and internal-noise efficiency.
 - `Figures/PLoS_Fig_eff_curves.png`: d_a vs contrast for the ideal variants, template observers, and humans.
 - `Outputs/PLoS_eff_table.csv`: one row per observer × location, with 95% CIs.

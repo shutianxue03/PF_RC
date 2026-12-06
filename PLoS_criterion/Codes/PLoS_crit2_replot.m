@@ -12,6 +12,7 @@ set(0, 'DefaultFigureVisible', cfg.figVisible);
 load(fullfile(cfg.outDir, 'PLoS_crit2_corrAsym.mat'), 'R2', 'measY');
 for iSrc = 1:numel(cfg.critSources)
     src = cfg.critSources(iSrc);
+    if isempty(src.fig), continue; end                        % statistics only (c_NOM)
     k = find(strcmp({R2.key}, src.key));
     Lc = crit_loadLocValues(cfg, src.key);
     fileFig = fullfile(cfg.figDir, src.fig);

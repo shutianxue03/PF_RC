@@ -70,8 +70,8 @@ cfg.critSources = struct( ...
     'key',   {'SDT', 'NOM'}, ...
     'tex',   {'c_{SDT}', 'c_{NOM}'}, ...
     'units', {'z units', 'a.u.'}, ...
-    'fig',   {'cSDT_corrAsym.png', 'cNOM_corrAsym.png'}, ...
-    'figCompact', {'cSDT_corrAsym_compact.png', 'cNOM_corrAsym_compact.png'});
+    'fig',   {'cSDT_corrAsym.png', ''}, ...                 % '' = statistics only (no c_NOM figures, to avoid confusion)
+    'figCompact', {'cSDT_corrAsym_compact.png', ''});
 % Compact version (laid out like Figure 9C-E): rows = these measures (crit_measY fields);
 % columns = location-level, HVA, VMA, with the paper's location schematics on top.
 cfg.compactFields = {'gain', 'Nadd'};
@@ -81,7 +81,7 @@ cfg.iParam_cNOM = 3;   % namesModelBparams{2} = {'Additive noise','Shared noise'
 
 
 %% Statistics (same values as fxn_drawBars / fxn_drawCorrAsym)
-cfg.nPerm    = 1e4;
+cfg.nPerm    = 1e3;   % permutations (also passed to fxn_drawCorr / fxn_drawCorrAsym)
 cfg.nBoot    = 1e4;
 cfg.seedPerm = 1;
 cfg.seedBoot = 2;
@@ -92,9 +92,9 @@ cfg.CI90     = 0.90;   % one-tailed tests
 cfg.colors_comb = [0,0,0; 0,.75,0; 0,0,1; 0,.35,0; 1,0,0; 0,.5,0; .5,0,1; .5,.5,.5];
 cfg.figVisible  = 'off';
 
-%% Compact figure: extra column with step 3 of the partial correlation (analysis 3 / residual figure)
-% Only for this asymmetry. x = rank residual of the CS asymmetry, y = rank residual of the
-% row's measure asymmetry, both after regressing on rank(criterion difference A - B).
+%% Compact figure: column D = partial correlation for one asymmetry (analysis 3 / residual figure)
+% x = rank residual of the CS asymmetry, y = rank residual of the row's measure asymmetry, both
+% after regressing on rank(criterion difference A - B). Box: zero-order -> controlling for difference in c -> partial.
 % Tails and CIs as in analysis 3 (gain one-tailed positive, 90% CI; additive noise two-tailed, 95% CI).
 cfg.compactPartialAsym = 'VMA';
 cfg.compactPartial = struct('field', {'gain', 'Nadd'}, 'tail', {'right', 'both'}, 'CI', {cfg.CI90, cfg.CI95});

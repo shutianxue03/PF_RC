@@ -23,7 +23,7 @@ for iAsym = 1:numel(A)
         CI_level = 0.90 * flag_CIrange + 0.95 * (1 - flag_CIrange);
 
         fxn_drawCorrAsym(X, Y, cfg.colors_comb([A(iAsym).locA, A(iAsym).locB], :), 'useRho', flag_CIrange, ...
-            nan, nan, nan, nan, 0, 0, sprintf('check %s', A(iAsym).name), markers_allSubj, 'paper');
+            nan, nan, nan, nan, 0, 0, sprintf('check %s', A(iAsym).name), markers_allSubj, 'paper', cfg.nPerm);
         str_title = get(get(gca, 'Title'), 'String');
         if iscell(str_title), str_title = strjoin(str_title, newline); end
         close(gcf);

@@ -67,7 +67,57 @@ for iSet = 1:numel(iLocSingle_allSets)
     fig = gcf; ylabel('Efficiency');
     saveAndCloseFigure(fig, fullfile(outDir, sprintf('n%d_L%s_efficiency.png', nS, strjoin(string(iLoc), ''))));
 end
+
+% (3) HVA (L67, left) and VMA (L53, right) in one figure: no title, the
+% location diagrams of Fig 3 (Figures/Schematic) in place of x tick labels
+schemDir = fullfile(cfg.projRoot, 'Figures', 'Schematic', 'Size_sz100');
+iLocLR  = {[6,7], [5,3]};
+iconsLR = {{'L67-1ecc_HM.png', 'L67-1ecc_VM.png'}, {'L53-1ecc_LVM.png', 'L53-1ecc_UVM.png'}};
+namesLR = {'HVA', 'VMA'};                                % label above each panel
+fig = figure('Position', [0, 200, 640, 500], 'Color', 'w');   % taller: room for the HVA / VMA labels
+axW = 0.33; axH = 0.52; axB = 0.25; axL = [0.15, 0.62];   % normalized
+icW = 0.07;                                              % icon width, normalized to figure width
+icH = icW * fig.Position(3) / fig.Position(4);
+% one crop box for all icons (union of their ink), so every diagram keeps the same scale
+icImg = cellfun(@(f) imread(fullfile(schemDir, f)), [iconsLR{:}], 'UniformOutput', false);
+icBox = local_inkBox(icImg);
+for iP = 1:2
+    iLoc = iLocLR{iP};
+    ax = axes(fig, 'Position', [axL(iP), axB, axW, axH]);
+    str_title = sprintf('n=%d efficiency nBoot=%d L%d%d (combined)', nS, nB, iLoc);
+    fxn_drawBars(eta(:, :, iLoc), ref, colors_comb(iLoc, :), namesLocComb(iLoc), y_ticks, y_ticks, ...
+        flag_plotIDVD, flag_plotDiff, str_title, nan, nB, markers_allSubj, 18, wd, flag_plotPurpose);
+    title(ax, '');
+    xticklabels(ax, {});
+    if iP == 1, ylabel(ax, 'Efficiency'); end
+    text(ax, 0.5, 1.13, namesLR{iP}, 'Units', 'normalized', 'HorizontalAlignment', 'center', ...
+        'VerticalAlignment', 'bottom', 'FontSize', 22, 'FontWeight', 'bold', 'Clipping', 'off');
+    set(ax, 'Position', [axL(iP), axB, axW, axH]);      % fxn_drawBars must not move it
+    xl = xlim(ax);
+    for iBar = 1:2
+        xc = axL(iP) + (iBar - xl(1)) / diff(xl) * axW;
+        axI = axes(fig, 'Position', [xc - icW/2, axB - icH - 0.02, icW, icH]);
+        im = icImg{2*(iP-1) + iBar};
+        image(axI, im(icBox{1}, icBox{2}, :));
+        axis(axI, 'image', 'off');
+    end
+end
+saveAndCloseFigure(fig, fullfile(outDir, sprintf('n%d_L67L53_efficiency_icons.png', nS)));
+
 fprintf('Fig 3C efficiency panels saved to %s\n', outDir);
+end
+
+%% Rows/columns of the union of the non-white pixels of same-sized images (+ padding)
+function box = local_inkBox(imgs)
+ink = false(size(imgs{1}, 1), size(imgs{1}, 2));
+for k = 1:numel(imgs)
+    assert(isequal(size(imgs{k}), size(imgs{1})), 'Schematic icons differ in size.');
+    ink = ink | any(imgs{k} < 245, 3);
+end
+r = find(any(ink, 2)); c = find(any(ink, 1));
+pad = 10;
+box = {max(1, r(1) - pad):min(size(ink, 1), r(end) + pad), ...
+       max(1, c(1) - pad):min(size(ink, 2), c(end) + pad)};
 end
 
 %% Same saver as SX_analysis5_NOM_trialWise.m (local function there)

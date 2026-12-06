@@ -1,0 +1,66 @@
+Per-point bounds corrected for shared noise (v2). 06-Dec-2026 18:27:24
+x_star = x - kappa (each observer x location its own kappa; median over 1000 iterations of x - kappa);
+L_star = x_star, U_star = (1 + sqrt(2 x_star - 1))/2. Model: x_syn - kappa, y_syn. Original band: [x, U(x)].
+
+How the orange band of consistencyBound_shared.png (PLoS_cb8) was drawn:
+  one kappa for all points, kappaBar = 0.1123 (median over the 36 HM, LVM and UVM points), band
+  [x - kappaBar, U(x - kappaBar)] against the uncorrected x; at x = 1 its lower line is 0.888 and its
+  upper line 0.940. The tests in PLoS_cb7 used each point's own kappa; only the drawing used kappaBar.
+
+kappa per observer x location (median over iterations):
+  HM+LVM+UVM       median 0.1123, range [0.0671, 0.2011], n = 36
+  LHM+RHM+LVM+UVM  median 0.1136, range [0.0592, 0.2084], n = 48
+  LHM  median 0.1204, range [0.0837, 0.2084]
+  UVM  median 0.1129, range [0.0744, 0.1906]
+  RHM  median 0.1077, range [0.0592, 0.1933]
+  LVM  median 0.1207, range [0.0671, 0.1995]
+  HM   median 0.1048, range [0.0901, 0.2011]
+  VM   median 0.1169, range [0.0748, 0.1771]
+
+Sanity (all 6 locations x 12 observers; reported, not clipped):
+  kappa < 0: 0/72 (min 0.0592)
+  human x_star < 0.5: 0/72 (min 0.5139)
+  model x_star < 0.5: 0/72 (min 0.5198)
+  max |median kappa (model) - median kappa (human)|: 0 (the same kappa)
+
+Counts, HM+LVM+UVM (n = 36 per row):
+           band                          inside   below   above
+  human    original [L(x), U(x)]              7      29       0
+  human    corrected [L*, U*]                36       0       0
+  model    original [L(x), U(x)]              3      33       0
+  model    corrected [L*, U*]                36       0       0
+  human outside the corrected band: 0
+  human outside the original band: 29
+    (distance to the nearest bound: median -0.0250, range [-0.1333, -0.0045]; per point in the v2 table)
+  model outside the corrected band: 0
+  model outside the original band: 33
+    (distance to the nearest bound: median -0.0324, range [-0.1260, -0.0066]; per point in the v2 table)
+
+Counts, LHM+RHM+LVM+UVM (n = 48 per row):
+           band                          inside   below   above
+  human    original [L(x), U(x)]             11      37       0
+  human    corrected [L*, U*]                48       0       0
+  model    original [L(x), U(x)]              7      41       0
+  model    corrected [L*, U*]                48       0       0
+  human outside the corrected band: 0
+  human outside the original band: 37
+    (distance to the nearest bound: median -0.0316, range [-0.1333, -0.0045]; per point in the v2 table)
+  model outside the corrected band: 0
+  model outside the original band: 41
+    (distance to the nearest bound: median -0.0389, range [-0.1260, -0.0066]; per point in the v2 table)
+
+
+Effect of location on y - L(x): one-way repeated-measures ANOVA (v3, panel C). 06-Dec-2026 18:50:09
+Factor location (LHM, RHM, LVM, UVM), observers as subjects (n = 12); DV = per-observer median of y - L(x) (human) or
+y_syn - L(x_syn) (model). Paper's function: rm_oneway (Codes/fxn_analysis_RC_v2), used as in fxn_drawBars:
+p by permutation (labels shuffled within observer, nPerm = 10000, rng(1,'twister')); eta2p = bootstrap median
+with 95% CI over observers (nBoot = 10000, rng(2,'twister')); no sphericity correction (none in the paper).
+  human data        F(3,33) = 0.81, p = 0.501, eta2p = 0.13, CI95 = [0.02, 0.35]
+                    (parametric p = 0.499; observed eta2p = 0.068)
+  model prediction  F(3,33) = 1.31, p = 0.284, eta2p = 0.16, CI95 = [0.04, 0.42]
+                    (parametric p = 0.289; observed eta2p = 0.106)
+Check: Friedman tests on the same data (cb_locEffect):
+  human data        chi2(3) = 4.06, p = 0.255, Kendall W = 0.11
+  model prediction  chi2(3) = 4.90, p = 0.179, Kendall W = 0.14
+  human data: ANOVA and Friedman agree (both p >= .05)
+  model prediction: ANOVA and Friedman agree (both p >= .05)

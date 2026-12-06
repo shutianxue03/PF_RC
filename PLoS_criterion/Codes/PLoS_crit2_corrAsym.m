@@ -81,23 +81,29 @@ for iSrc = 1:numel(cfg.critSources)
     % Figure (top row computed by fxn_drawCorr inside crit_plotCorrAsym; the
     % tail rule is applied there and the final asymmetry statistics returned)
     Lc = crit_loadLocValues(cfg, src.key);
-    fileFig = fullfile(cfg.figDir, src.fig);
-    if ~exist(fileparts(fileFig), 'dir'), mkdir(fileparts(fileFig)); end
-    compact = struct('fileOut', fullfile(cfg.figDir, src.figCompact), 'fields', {cfg.compactFields});
+    if isempty(src.fig)   % statistics only (c_NOM: no figures, to avoid confusion with the c_SDT figures)
+        fileFig = ''; compact = [];
+    else
+        fileFig = fullfile(cfg.figDir, src.fig);
+        compact = struct('fileOut', fullfile(cfg.figDir, src.figCompact), 'fields', {cfg.compactFields});
+    end
     [corrStats, res, partialC] = crit_plotCorrAsym(cfg, res, A, measY, fileFig, xv, Lc, compact);
 
-    % Step-3 partial correlations shown in the compact figure (CS vs measure, controlling for the criterion difference)
+    % Compact figure, column D: CS-asymmetry correlation, zero-order and controlling for the criterion difference
     for k = 1:numel(partialC)
-        SP = partialC(k).SP; nmP = partialC(k).asym;
+        SP = partialC(k).SP; S0 = partialC(k).S0; nmP = partialC(k).asym;
         if strcmp(SP.tail, 'right'), strTail = 'one-tailed (positive)'; else, strTail = 'two-tailed'; end
         lab = measY(strcmp({measY.field}, partialC(k).field)).label;
         meas = sprintf('CS %s vs %s %s', nmP, lab, nmP);
+        T = [T; crit_row(['2_partial_compact' sfx], 'group', meas, 'zero-order (paper)', 'Spearman rho (bootstrap median)', ...
+            S0.rho_bootMed, S0.rho_lb, S0.rho_ub, S0.CI_level, strTail, S0.p, S0.n, 'rho (unitless)', ...
+            'permutation over observers; compact figure column D')]; %#ok<AGROW>
         comp = sprintf('partial, controlling for %s difference %s', src.key, nmP);
         T = [T; crit_row(['2_partial_compact' sfx], 'group', meas, comp, 'partial Spearman rho (observed)', ...
             SP.rho_obs, nan, nan, nan, strTail, SP.p, SP.n, 'rho (unitless)', 'Freedman-Lane permutation on ranks')]; %#ok<AGROW>
         T = [T; crit_row(['2_partial_compact' sfx], 'group', meas, comp, 'partial Spearman rho (bootstrap median)', ...
             SP.rho_bootMed, SP.rho_lb, SP.rho_ub, SP.CI_level, strTail, SP.p, SP.n, 'rho (unitless)', ...
-            sprintf('bootstrap over observers (%d of %d samples valid); shown in the compact figure', SP.nBootValid, cfg.nBoot))]; %#ok<AGROW>
+            sprintf('bootstrap over observers (%d of %d samples valid); compact figure column D', SP.nBootValid, cfg.nBoot))]; %#ok<AGROW>
     end
 
     % Asymmetry correlation statistics (after the tail rule)
