@@ -1,6 +1,6 @@
 %% PLoS_crit_runAll
 % Run the whole criterion check (reviewer response, PLOS Comput Biol).
-% Run from any folder:  run('/path/to/PF_RC/PLoS_criterion/PLoS_crit_runAll.m')
+% Run from any folder:  run('/path/to/PF_RC/PLoS_criterion/Codes/PLoS_crit_runAll.m')
 %
 % Reads (never modifies):
 %   Outputs/NOM_Trialwise_n12/n12_n1000.mat  (compiled by SX_analysis5_NOM_trialWise, iRun = 4)

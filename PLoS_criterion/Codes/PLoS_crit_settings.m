@@ -16,7 +16,8 @@ function cfg = PLoS_crit_settings()
 % All scripts in PLoS_criterion/ call this function so settings live in one place.
 
 %% Paths
-cfg.critDir  = fileparts(mfilename('fullpath'));          % .../PF_RC/PLoS_criterion
+cfg.critCodesDir = fileparts(mfilename('fullpath'));      % .../PF_RC/PLoS_criterion/Codes
+cfg.critDir  = fileparts(cfg.critCodesDir);               % .../PF_RC/PLoS_criterion
 cfg.projRoot = fileparts(cfg.critDir);                    % .../PF_RC
 cfg.codesDir = fullfile(cfg.projRoot, 'Codes');
 cfg.outDir   = fullfile(cfg.critDir, 'Outputs');
@@ -46,9 +47,9 @@ cfg.iModelB_noise = 2;   % 'NoMulti' model, the one used for NOM-parameter plots
 cfg.iParam_Nadd   = 1;   % namesModelBparams{2} = {'Additive noise','Shared noise','CriterionNOM'}
 cfg.iDataset_RC   = 1;   % 1 = template set (iDataset_plotRC)
 cfg.iParam_gain   = 1;   % namesParams_all{10} = {'gain','kappa','baseline'} (von Mises, ORI)
-cfg.iParam_kappa  = 2;   % ORI selectivity (von Mises kappa)
+cfg.iTunC_ORIwidth = 2;  % namesTunC_unit_perF{10,2} = {'amplitude','width (deg)','baseline'}: ORI width in degrees (margTunC_ORI_allCond), as in Figure 6
 cfg.iParam_SFgain = 2;   % namesParams_all{2} = {'peak SF','gain','tuning','baseline'} (log parabola, SF)
-cfg.iParam_SFwidth = 3;  % SF bandwidth (log-parabola width, log10 units)
+cfg.iTunC_SFwidth  = 3;  % namesTunC_unit_perF{2,2} = {'peak SF','amplitude','width (octaves)','baseline'}: SF bandwidth in octaves (margTunC_SF_allCond), as in Figure 6
 cfg.iParam_Nshared = 2;  % Model B2 shared noise
 
 %% Shifted criterion for the (A-B)/(A+B) index (analysis 2, x-axis version 'critShiftIndex')
@@ -69,7 +70,13 @@ cfg.critSources = struct( ...
     'key',   {'SDT', 'NOM'}, ...
     'tex',   {'c_{SDT}', 'c_{NOM}'}, ...
     'units', {'z units', 'a.u.'}, ...
-    'fig',   {'PLoS_crit2_corr+corrAsym_cSDT.png', 'PLoS_crit2_corr+corrAsym_cNOM.png'});
+    'fig',   {'cSDT_corrAsym.png', 'cNOM_corrAsym.png'}, ...
+    'figCompact', {'cSDT_corrAsym_compact.png', 'cNOM_corrAsym_compact.png'});
+% Compact version (laid out like Figure 9C-E): rows = these measures (crit_measY fields);
+% columns = location-level, HVA, VMA, with the paper's location schematics on top.
+cfg.compactFields = {'gain', 'Nadd'};
+cfg.schematicDir  = fullfile(cfg.projRoot, 'Figures', 'Schematic', 'Size_sz100');
+cfg.schematicFiles = struct('top', 'L653_full.png', 'HVA', 'L67-1ecc_full.png', 'VMA', 'L53-1ecc_full.png');
 cfg.iParam_cNOM = 3;   % namesModelBparams{2} = {'Additive noise','Shared noise','CriterionNOM'}
 
 
@@ -84,4 +91,11 @@ cfg.CI90     = 0.90;   % one-tailed tests
 %% Plotting
 cfg.colors_comb = [0,0,0; 0,.75,0; 0,0,1; 0,.35,0; 1,0,0; 0,.5,0; .5,0,1; .5,.5,.5];
 cfg.figVisible  = 'off';
+
+%% Compact figure: extra column with step 3 of the partial correlation (analysis 3 / residual figure)
+% Only for this asymmetry. x = rank residual of the CS asymmetry, y = rank residual of the
+% row's measure asymmetry, both after regressing on rank(criterion difference A - B).
+% Tails and CIs as in analysis 3 (gain one-tailed positive, 90% CI; additive noise two-tailed, 95% CI).
+cfg.compactPartialAsym = 'VMA';
+cfg.compactPartial = struct('field', {'gain', 'Nadd'}, 'tail', {'right', 'both'}, 'CI', {cfg.CI90, cfg.CI95});
 end

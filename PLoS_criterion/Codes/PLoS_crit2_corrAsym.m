@@ -29,7 +29,7 @@
 
 cfg = PLoS_crit_settings();
 addpath(genpath(cfg.codesDir));
-addpath(fullfile(cfg.critDir, 'fxn'));
+addpath(fullfile(cfg.critCodesDir, 'fxn'));
 set(0, 'DefaultFigureVisible', cfg.figVisible);
 
 measY = crit_measY();   % figure columns
@@ -83,7 +83,22 @@ for iSrc = 1:numel(cfg.critSources)
     Lc = crit_loadLocValues(cfg, src.key);
     fileFig = fullfile(cfg.figDir, src.fig);
     if ~exist(fileparts(fileFig), 'dir'), mkdir(fileparts(fileFig)); end
-    [corrStats, res] = crit_plotCorrAsym(cfg, res, A, measY, fileFig, xv, Lc);
+    compact = struct('fileOut', fullfile(cfg.figDir, src.figCompact), 'fields', {cfg.compactFields});
+    [corrStats, res, partialC] = crit_plotCorrAsym(cfg, res, A, measY, fileFig, xv, Lc, compact);
+
+    % Step-3 partial correlations shown in the compact figure (CS vs measure, controlling for the criterion difference)
+    for k = 1:numel(partialC)
+        SP = partialC(k).SP; nmP = partialC(k).asym;
+        if strcmp(SP.tail, 'right'), strTail = 'one-tailed (positive)'; else, strTail = 'two-tailed'; end
+        lab = measY(strcmp({measY.field}, partialC(k).field)).label;
+        meas = sprintf('CS %s vs %s %s', nmP, lab, nmP);
+        comp = sprintf('partial, controlling for %s difference %s', src.key, nmP);
+        T = [T; crit_row(['2_partial_compact' sfx], 'group', meas, comp, 'partial Spearman rho (observed)', ...
+            SP.rho_obs, nan, nan, nan, strTail, SP.p, SP.n, 'rho (unitless)', 'Freedman-Lane permutation on ranks')]; %#ok<AGROW>
+        T = [T; crit_row(['2_partial_compact' sfx], 'group', meas, comp, 'partial Spearman rho (bootstrap median)', ...
+            SP.rho_bootMed, SP.rho_lb, SP.rho_ub, SP.CI_level, strTail, SP.p, SP.n, 'rho (unitless)', ...
+            sprintf('bootstrap over observers (%d of %d samples valid); shown in the compact figure', SP.nBootValid, cfg.nBoot))]; %#ok<AGROW>
+    end
 
     % Asymmetry correlation statistics (after the tail rule)
     for iAsym = 1:numel(A)

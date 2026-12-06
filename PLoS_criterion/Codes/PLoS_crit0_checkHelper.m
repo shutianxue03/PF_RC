@@ -7,7 +7,7 @@
 
 cfg = PLoS_crit_settings();
 addpath(genpath(cfg.codesDir));
-addpath(fullfile(cfg.critDir, 'fxn'));
+addpath(fullfile(cfg.critCodesDir, 'fxn'));
 set(0, 'DefaultFigureVisible', cfg.figVisible);
 
 A = crit_loadAsym(cfg);

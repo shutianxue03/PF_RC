@@ -20,7 +20,7 @@
 %   notes        : method details
 
 cfg = PLoS_crit_settings();
-addpath(fullfile(cfg.critDir, 'fxn'));
+addpath(fullfile(cfg.critCodesDir, 'fxn'));
 
 load(fullfile(cfg.outDir, 'PLoS_crit2_corrAsym.mat'), 'T_crit2');
 load(fullfile(cfg.outDir, 'PLoS_crit3_partialCorr.mat'), 'T_crit3');

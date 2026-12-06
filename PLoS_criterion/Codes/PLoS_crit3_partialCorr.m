@@ -17,7 +17,7 @@
 
 cfg = PLoS_crit_settings();
 addpath(genpath(cfg.codesDir));
-addpath(fullfile(cfg.critDir, 'fxn'));
+addpath(fullfile(cfg.critCodesDir, 'fxn'));
 
 A = crit_loadAsym(cfg);
 nIter = size(A(1).gain, 1);

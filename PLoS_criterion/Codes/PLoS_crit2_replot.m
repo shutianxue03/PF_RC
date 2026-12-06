@@ -7,7 +7,7 @@
 % CSV exactly.
 cfg = PLoS_crit_settings();
 addpath(genpath(cfg.codesDir));
-addpath(fullfile(cfg.critDir, 'fxn'));
+addpath(fullfile(cfg.critCodesDir, 'fxn'));
 set(0, 'DefaultFigureVisible', cfg.figVisible);
 load(fullfile(cfg.outDir, 'PLoS_crit2_corrAsym.mat'), 'R2', 'measY');
 for iSrc = 1:numel(cfg.critSources)
@@ -16,6 +16,7 @@ for iSrc = 1:numel(cfg.critSources)
     Lc = crit_loadLocValues(cfg, src.key);
     fileFig = fullfile(cfg.figDir, src.fig);
     if ~exist(fileparts(fileFig), 'dir'), mkdir(fileparts(fileFig)); end
-    crit_plotCorrAsym(cfg, R2(k).res, R2(k).A, measY, fileFig, R2(k).xv, Lc);
+    compact = struct('fileOut', fullfile(cfg.figDir, src.figCompact), 'fields', {cfg.compactFields});
+    crit_plotCorrAsym(cfg, R2(k).res, R2(k).A, measY, fileFig, R2(k).xv, Lc, compact);
     fprintf('Figure saved to %s\n', fileFig);
 end

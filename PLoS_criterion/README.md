@@ -7,7 +7,7 @@ Criterion is near zero at the UVM and about −0.15 at the HM and LVM. Templates
 ## Run
 
 ```matlab
-run('/path/to/PF_RC/PLoS_criterion/PLoS_crit_runAll.m')
+run('/path/to/PF_RC/PLoS_criterion/Codes/PLoS_crit_runAll.m')
 ```
 
 It only reads `Outputs/NOM_Trialwise_n12/n12_n1000.mat` (compiled by `SX_analysis5_NOM_trialWise.m`, `iRun = 4`: 12 observers, 1,000 resampling iterations). Nothing outside this folder is modified.
@@ -35,10 +35,10 @@ Analyses 1 (false-alarm counts), 4 and 5 (matched data mass) were not kept.
   - The two are nearly unrelated across observers × locations (Spearman 0.14).
 - **Measures** (figure columns, `fxn/crit_measY.m`):
   - contrast sensitivity (`CS_allSubj`, 1/contrast);
-  - orientation gain and selectivity: von Mises gain and κ (larger κ = more selective);
-  - SF gain and bandwidth: log-parabola gain and width (larger width = less selective);
+  - orientation gain (von Mises gain) and orientation width (full width at half height, in degrees; larger = less selective);
+  - SF gain (log-parabola gain) and SF bandwidth (full width at half height, in octaves; larger = less selective);
   - additive and shared internal noise: Model B2 ('NoMulti'), as in the paper's noise figures.
-  - Tuning parameters come from the template-set template (`margParams_*_allCond(1,1,loc,subj,iter,1,param)`).
+  - All four come from the template-set template. Gains are fitted parameters (`margParams_*_allCond(1,1,loc,subj,iter,1,param)`). The widths are the tuning characteristics plotted in Figure 6 (`margTunC_ORI_allCond(...,2)`, `margTunC_SF_allCond(...,3)`), not κ or the log-parabola width parameter.
 - **Asymmetry of the measures:** the paper's index (A − B)/(A + B) × 100 (%), computed per resampling iteration, then the median across iterations per observer. All seven measures are positive in every iteration.
 - **Asymmetry of the criterion** (x-axis of the asymmetry rows): shifted-criterion index (c′(A) − c′(B))/(c′(A) + c′(B)) × 100 (%), with c′ = c + k.
   - k is one constant per criterion source (all observers, locations, iterations and both asymmetries), chosen so the lowest criterion becomes `cfg.critShiftMin` = 1: k = 1.87 for c_SDT and 3.47 for c_NOM.
@@ -49,13 +49,14 @@ Analyses 1 (false-alarm counts), 4 and 5 (matched data mass) were not kept.
   - Permutation tests use nPerm = 1e4 with `rng(1,'twister')`; bootstraps resample observers, nBoot = 1e4, with `rng(2,'twister')`.
   - Top row: `fxn_drawCorr`'s location-adjusted Pearson r (partialcorr with location dummies), 95% bootstrap CI, two-tailed permutation p.
   - Asymmetry rows: Spearman ρ on per-observer medians; the figures show the bootstrap median and CI.
-  - **Tails (paper's rule, set per column from that column's top-row correlation):** if the location-level correlation has p < .05, the HVA and VMA tests are one-tailed with 90% CIs (p = the smaller of the left- and right-tailed values, as `fxn_drawCorrAsym` prints it); otherwise two-tailed with 95% CIs. Currently only the c_NOM orientation-gain and κ columns are one-tailed. The CSV `tail` and `notes` columns record each choice and the top-row p.
+  - **Tails (paper's rule, set per column from that column's top-row correlation):** if the location-level correlation has p < .05, the HVA and VMA tests are one-tailed with 90% CIs (p = the smaller of the left- and right-tailed values, as `fxn_drawCorrAsym` prints it); otherwise two-tailed with 95% CIs. Currently only the c_NOM orientation-gain and orientation-width columns are one-tailed. The CSV `tail` and `notes` columns record each choice and the top-row p.
   - Analysis 3: gain correlations one-tailed (positive) with 90% CIs; additive noise two-tailed with 95% CIs. Partial correlations use a Freedman–Lane permutation on ranks.
-- **Caution for c_NOM:** c_NOM is on the decision-variable scale, which depends on the fitted template. Its correlations with template measures (orientation gain and κ) may therefore partly reflect how the model is estimated, not decision bias.
+- **Caution for c_NOM:** c_NOM is on the decision-variable scale, which depends on the fitted template. Its correlations with template measures (orientation gain and width) may therefore partly reflect how the model is estimated, not decision bias.
 
 ## Outputs
 
 - `Outputs/PLoS_crit_summary.csv`: every number, one row per statistic (column definitions in `PLoS_crit_writeSummary.m`).
 - `Outputs/PLoS_crit*.mat`: intermediate results.
 - `Outputs/PLoS_crit_log.txt`, `Outputs/PLoS_crit0_checkHelper_log.txt`: console log and helper check.
-- `Figures/PLoS_crit2_corr+corrAsym_cSDT.png` and `Figures/PLoS_crit2_corr+corrAsym_cNOM.png`: analysis 2. Top row: location-level correlations (one dot per observer × location: HM, LVM, UVM). Rows 2–3: HVA and VMA asymmetry correlations.
+- `Figures/cSDT_corrAsym.png` and `Figures/cNOM_corrAsym.png`: analysis 2. Top row: location-level correlations (one dot per observer × location: HM, LVM, UVM). Rows 2–3: HVA and VMA asymmetry correlations.
+- `Figures/cSDT_corrAsym_compact.png` and `Figures/cNOM_corrAsym_compact.png`: the orientation-gain and additive-noise panels only (`cfg.compactFields`), laid out like Figure 9C–E. Rows are the measures; columns are location-level, HVA and VMA, each under the paper's location schematic (`Figures/Schematic/Size_sz100`). The panels are copies from the full figure of the same run, so the statistics are identical.

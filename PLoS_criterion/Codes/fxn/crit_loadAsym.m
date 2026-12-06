@@ -18,10 +18,10 @@ function A = crit_loadAsym(cfg, critSrc)
 % Output A(iAsym) with fields:
 %   name, locA, locB, critDiff [1 x nSubj], critShiftIndex [1 x nSubj] (%), critShift (k),
 %   CS [1 x nSubj],
-%   gain, kappa, SFgain, SFwidth, Nadd, Nshared [nIter x nSubj] (see crit_measY),
+%   gain, ORIwidth, SFgain, SFwidth, Nadd, Nshared [nIter x nSubj] (see crit_measY),
 %   crit_A, crit_B [nSubj x 1]
 
-L = load(cfg.fileCompiled, 'CS_allSubj', 'criterion_allSubj', 'margParams_ORI_allCond', 'margParams_SF_allCond', 'params_allCond');
+L = load(cfg.fileCompiled, 'CS_allSubj', 'criterion_allSubj', 'margParams_ORI_allCond', 'margParams_SF_allCond', 'margTunC_ORI_allCond', 'margTunC_SF_allCond', 'params_allCond');
 assert(size(L.CS_allSubj, 1) == cfg.nSubj, 'Compiled file has %d observers, expected %d.', size(L.CS_allSubj, 1), cfg.nSubj);
 
 fxn_index = @(a, b) (a - b) ./ (a + b) * 100;
@@ -63,10 +63,12 @@ for iAsym = 1:numel(cfg.asymNames)
     % Per-iteration quantities (template set / Model B2): [nSubj x nIter] -> index [nIter x nSubj]
     getORI = @(loc, ip) squeeze(L.margParams_ORI_allCond(cfg.iModelA, cfg.iModelB_tmpl, loc, :, :, cfg.iDataset_RC, ip));
     getSF  = @(loc, ip) squeeze(L.margParams_SF_allCond(cfg.iModelA, cfg.iModelB_tmpl, loc, :, :, cfg.iDataset_RC, ip));
+    getORIc = @(loc, ic) squeeze(L.margTunC_ORI_allCond(cfg.iModelA, cfg.iModelB_tmpl, loc, :, :, cfg.iDataset_RC, ic));   % tuning characteristics (Figure 6)
+    getSFc  = @(loc, ic) squeeze(L.margTunC_SF_allCond(cfg.iModelA, cfg.iModelB_tmpl, loc, :, :, cfg.iDataset_RC, ic));
     A(iAsym).gain    = fxn_index(getORI(locA, cfg.iParam_gain),   getORI(locB, cfg.iParam_gain))';    % ORI gain
-    A(iAsym).kappa   = fxn_index(getORI(locA, cfg.iParam_kappa),  getORI(locB, cfg.iParam_kappa))';   % ORI selectivity
+    A(iAsym).ORIwidth = fxn_index(getORIc(locA, cfg.iTunC_ORIwidth), getORIc(locB, cfg.iTunC_ORIwidth))';   % ORI width (deg)
     A(iAsym).SFgain  = fxn_index(getSF(locA, cfg.iParam_SFgain),  getSF(locB, cfg.iParam_SFgain))';   % SF gain
-    A(iAsym).SFwidth = fxn_index(getSF(locA, cfg.iParam_SFwidth), getSF(locB, cfg.iParam_SFwidth))';  % SF bandwidth
+    A(iAsym).SFwidth = fxn_index(getSFc(locA, cfg.iTunC_SFwidth), getSFc(locB, cfg.iTunC_SFwidth))';  % SF bandwidth (octaves)
     A(iAsym).Nadd    = fxn_index(getN(locA, cfg.iParam_Nadd),     getN(locB, cfg.iParam_Nadd))';      % additive noise
     A(iAsym).Nshared = fxn_index(getN(locA, cfg.iParam_Nshared),  getN(locB, cfg.iParam_Nshared))';   % shared noise
 end
