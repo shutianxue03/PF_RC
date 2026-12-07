@@ -10,7 +10,8 @@ function cb_plotLocPanel(ax, cfg, dHum, Thum, Floc, sty, Tmod, FlocMod, FlocDiff
 %           ylabelStr (default 'Shortfall, y - L(x)')
 %           mainEffectText (default false): 'Main effect of location in human data / model
 %             prediction: ...' (no human - model row), sz_stats_small sets its font size;
-%             mainEffectLines = 3: 'Main effect of location' / 'Human data: ...' / 'Model prediction: ...'
+%             mainEffectLines = 3: 'Main effect of location' / 'Human data: ...' / 'Model prediction: ...';
+%             statsLines (cell, TeX): replaces those lines (with mainEffectText true)
 %           showLegend (default false): legend for human / model medians and the 95% CI,
 %             returned in ax.UserData.legend for the caller to place; sz_legend
 %           extraHeadroom (default 0): added to the headroom above the data (fraction of range)
@@ -91,6 +92,7 @@ if getOpt(sty, 'mainEffectText', false)   % main effect of location, human and m
             sprintf('Human data: \\chi^2(%d) = %.2f, {\\itp} %s', Floc.df, Floc.chi2, pStrTex(Floc.p)), ...
             sprintf('Model prediction: \\chi^2(%d) = %.2f, {\\itp} %s', FlocMod.df, FlocMod.chi2, pStrTex(FlocMod.p))};
     end
+    if isfield(sty, 'statsLines'), str = sty.statsLines; end   % caller-supplied lines (TeX), e.g. ANOVA results
     text(ax, 0.03, 0.97, str, 'Units', 'normalized', 'HorizontalAlignment', 'left', 'VerticalAlignment', 'top', ...
         'FontSize', getOpt(sty, 'sz_stats_small', sty.sz_text_stats*0.55), 'Interpreter', 'tex');
 else

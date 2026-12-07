@@ -33,6 +33,8 @@ It takes under 1 minute. It only reads the files below. Nothing outside this fol
 | `PLoS_cb8_sharedFigure.m` | Draws `Figures/consistencyBound_shared.png`: both sets of bounds (left; orange band drawn with one κ) and the 4-location shortfall, human and model (right) |
 | `PLoS_cb9_sharedV2.m` | v2: per-point bounds corrected for shared noise (each point its own κ); counts inside/below/above, v2 table, stats and draft caption |
 | `PLoS_cb10_sharedV2Figure.m` | v2: draws `Figures/consistencyBound_shared_v2.png` (panels A–C) and `consistencyBound_shared_compact_v2.png` (A and B) |
+| `PLoS_cb11_rmANOVA.m` | One-way repeated-measures ANOVA of y − L(x) across LHM, RHM, LVM, UVM, human and model (the paper's `rm_oneway`, as in `fxn_drawBars`), with the Friedman tests as a check |
+| `PLoS_cb12_sharedV3Figure.m` | v3: runs cb10 with the ANOVA results in panel C; saves `consistencyBound_shared_v3.png` and `_compact_v3.png` |
 | `fxn/` | Helpers: `cb_bounds` (L, U, M), `cb_agreement` (x, y and P("present") on one test set), `cb_synthetic` (analytic x_syn and y_syn on one test set), `cb_testDiff` (signed-rank test with bootstrap CI), `cb_locEffect` (Friedman test across locations with Holm-adjusted Wilcoxon follow-ups), `cb_plotLocPanel` (right panel: shortfall by location), `cb_makeLocIcons` (single-location icons assembled from the paper's schematics into `Figures/Schematic/`), `cb_saveFigure` (a copy of the paper's saver, `saveAndCloseFigure`) |
 
 ## Definitions
@@ -174,6 +176,19 @@ All 24 checks pass. The real-data checks match exactly (difference 0):
   - In the corrected band, the smallest margins are 0.064 above L* and 0.006 below U* for human data (one point close to the upper bound), and 0.070 and 0.023 for the model.
 - **The model's 36/36 holds by construction.** For the fitted model, x_syn − κ is exactly its consistency with independent passes, so the standard bounds must hold for it (the theory check of cb7). The informative count is the human one.
 
+## Results: effect of location, repeated-measures ANOVA (v3; appended to `Outputs/consistencyBound_shared_v2_stats.txt`)
+
+- **Method.** The paper's one-way repeated-measures ANOVA is `rm_oneway` (`Codes/fxn_analysis_RC_v2/`), used in `fxn_drawBars`; the Fig 8B model × location ANOVA (`rm2ANOVA_A1`) follows the same scheme. It is reused here unchanged:
+  - DV: per-observer median of y − L(x) (human) or y_syn − L(x_syn) (model); factor location with 4 levels; observers as subjects (n = 12); df = (3, 33).
+  - p: permutation test, labels shuffled within each observer (nPerm = 10⁴, rng(1)).
+  - ηp²: bootstrap median with 95% CI over observers (nBoot = 10⁴, rng(2)).
+  - No sphericity correction, as in the paper.
+- **Results:**
+  - Human data: F(3,33) = 0.81, p = .501, ηp² = 0.13, CI95 = [0.02, 0.35] (parametric p = .499; observed ηp² = 0.068).
+  - Model prediction: F(3,33) = 1.31, p = .284, ηp² = 0.16, CI95 = [0.04, 0.42] (parametric p = .289; observed ηp² = 0.106).
+- **Friedman check:** human χ²(3) = 4.06, p = .255; model χ²(3) = 4.90, p = .179. The two tests agree: neither finds an effect of location.
+- The bootstrap median of ηp² is above the observed value because ηp² is bounded at 0 and resampling observers adds between-location variance; the paper reports the bootstrap median, so this does too.
+
 ## Outputs
 
 - `Outputs/consistencyBound_table.csv`: one row per observer × location (LHM, UVM, RHM, LVM, HM, VM) with:
@@ -195,7 +210,7 @@ All 24 checks pass. The real-data checks match exactly (difference 0):
   - κ (median and 68% CI), x_ind = x − κ (median and 68% CI), L_dep and U_dep;
   - y − L_dep, y − U_dep, the band position, and L − L_dep.
 - `Outputs/consistencyBound_shared_stats.txt`: the checks, κ overall and by location, the tests and the Friedman tests. `Outputs/PLoS_cb7_sharedStats.mat`: the same, plus the κ used in the figure (`kappaBar`).
-- `Outputs/PLoS_cb_log.txt`: console log of cb0–cb2. `Outputs/PLoS_cb_control_log.txt`: console log of cb4–cb5. `Outputs/PLoS_cb_shared_log.txt`: console log of cb7–cb10.
+- `Outputs/PLoS_cb_log.txt`: console log of cb0–cb2. `Outputs/PLoS_cb_control_log.txt`: console log of cb4–cb5. `Outputs/PLoS_cb_shared_log.txt`: console log of cb7–cb12.
 - `Outputs/consistencyBound_shared_v2_table.csv`: one row per observer × location with κ; human x, y, L, U, inside the original band, x*, L*, U*, inside the corrected band and the signed distance outside it (0 when inside); the same for the model (x_syn, y_syn, …, `_syn`). `Outputs/consistencyBound_shared_v2_stats.txt`: the counts, the points outside each band, κ and the sanity checks. `Outputs/consistencyBound_shared_v2_caption.txt`: a draft caption. `Outputs/PLoS_cb9_sharedV2.mat`: the same, read by cb10.
 - `Figures/consistencyBound_shared_v2.png`: three panels (A–C), styled after `fxn_drawCorr` and saved with `exportgraphics` at 300 dpi.
   - A: y vs human–human agreement x for HM, LVM and UVM with the original grey band only ("Assumes independent passes"). Filled dots are human data, open dots model prediction, and a thin grey line joins each pair. The legend is in the upper left and the location icon in the lower right.
@@ -204,6 +219,7 @@ All 24 checks pass. The real-data checks match exactly (difference 0):
   - C: the right panel of `consistencyBound_shared.png`, with y label "Agreement minus lower bound, y − L(x)" (two lines) and the statistics as "Main effect of location" / "Human data: …" / "Model prediction: …".
   - Axis labels have no "(proportion)": A "Human–human agreement", B "Human–human agreement, shared noise removed", A and B y "Human–model agreement". Tick labels and axis labels are 1.5× and legend and statistics text about 2× the first v2 version.
 - `Figures/consistencyBound_shared_compact_v2.png`: panels A and B only, at a smaller size.
+- `Figures/consistencyBound_shared_v3.png`: as v2, but panel C reads "Effect of location" / "Human data: F(3,33) = 0.81, p = 0.501" / "Model prediction: F(3,33) = 1.31, p = 0.284" (repeated-measures ANOVAs, permutation p). ηp² and its CI are in the stats file only. `consistencyBound_shared_compact_v3.png` (A and B) is the same as the v2 compact figure. `Outputs/PLoS_cb11_rmANOVA.mat`: the ANOVA results.
 - `Figures/consistencyBound_shared.png` (styled after the paper's `fxn_drawCorr`, saved with `exportgraphics` at 300 dpi): two panels.
   - Left: y vs x for HM, LVM and UVM, with two sets of bounds shown as shaded bands (the legend shows the band colours as boxes edged in the colour of their boundary lines: black for grey, orange for orange):
     - grey, "Assumes independent passes, no shared noise": the standard [L(x), U(x)];

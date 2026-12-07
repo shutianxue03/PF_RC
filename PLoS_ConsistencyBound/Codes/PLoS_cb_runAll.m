@@ -7,9 +7,9 @@
 %   Data_Human/Data_NOM_Trialwise_1919/<subj>/L<loc>/n200_J<j>_A1B2.mat       (NoMul fits, binned predictions)
 %   Outputs/NOM_Trialwise_n12/n12_n1000.mat                                    (Fig 3B consistency, check only)
 %   Figures/Schematic/Size_sz100/L653_full.png
-% Writes: PLoS_ConsistencyBound/Outputs/*, PLoS_ConsistencyBound/Figures/consistencyBound_shared.png, consistencyBound_shared_v2.png, consistencyBound_shared_compact_v2.png
+% Writes: PLoS_ConsistencyBound/Outputs/*, PLoS_ConsistencyBound/Figures/consistencyBound_shared.png, consistencyBound_shared_v2.png, consistencyBound_shared_compact_v2.png, *_v3.png
 % Logs: Outputs/PLoS_cb_log.txt (cb0-cb2), Outputs/PLoS_cb_control_log.txt (cb4-cb5, synthetic-observer control),
-%       Outputs/PLoS_cb_shared_log.txt (cb7-cb10, independent vs shared-noise bounds)
+%       Outputs/PLoS_cb_shared_log.txt (cb7-cb12, independent vs shared-noise bounds)
 % About 1 minute.
 
 clear; close all;
@@ -45,6 +45,8 @@ run(fullfile(thisDir, 'PLoS_cb7_shared.m'));         % kappa, dependent-pass bou
 run(fullfile(thisDir, 'PLoS_cb8_sharedFigure.m'));   % consistencyBound_shared.png
 run(fullfile(thisDir, 'PLoS_cb9_sharedV2.m'));       % per-point corrected bounds: counts, v2 table, stats, caption
 run(fullfile(thisDir, 'PLoS_cb10_sharedV2Figure.m')); % consistencyBound_shared_v2.png, _compact_v2.png
+run(fullfile(thisDir, 'PLoS_cb11_rmANOVA.m'));        % one-way RM ANOVAs of y - L across 4 locations (+ Friedman check)
+run(fullfile(thisDir, 'PLoS_cb12_sharedV3Figure.m')); % consistencyBound_shared_v3.png, _compact_v3.png
 
 fprintf('===== Done: %s =====\n', string(datetime('now')));
 diary off;

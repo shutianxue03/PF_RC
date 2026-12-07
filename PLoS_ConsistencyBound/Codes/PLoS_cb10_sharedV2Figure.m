@@ -21,8 +21,22 @@ H = load(cfg.fileStats, 'T', 'dL', 'Floc');
 C = load(cfg.fileCtrlStats, 'Tc', 'FlocS', 'FlocHS');
 V = load(fullfile(cfg.outDir, 'PLoS_cb9_sharedV2.mat'), 'R', 'cnt');
 lc = cfg.locsCorr;
-figV2 = fullfile(cfg.figDir, 'consistencyBound_shared_v2.png');
-figV2c = fullfile(cfg.figDir, 'consistencyBound_shared_compact_v2.png');
+% figVersion 2 (default): Friedman tests in C. 3 (set by PLoS_cb12_sharedV3Figure): one-way
+% repeated-measures ANOVAs in C (PLoS_cb11; F and permutation p only, eta2p and its CI are in the
+% stats file), saved with suffix _v3.
+if ~exist('figVersion', 'var') || isempty(figVersion), figVersion = 2; end
+figV2 = fullfile(cfg.figDir, sprintf('consistencyBound_shared_v%d.png', figVersion));
+figV2c = fullfile(cfg.figDir, sprintf('consistencyBound_shared_compact_v%d.png', figVersion));
+statsLinesC = {};
+if figVersion == 3
+    Aov = load(fullfile(cfg.outDir, 'PLoS_cb11_rmANOVA.mat'), 'A'); Aov = Aov.A;
+    lab = {'Human data', 'Model prediction'};
+    statsLinesC = {'Effect of location'};
+    for iA = 1:2
+        a = Aov(iA);
+        statsLinesC{end+1} = sprintf('%s: {\\itF}(%d,%d) = %.2f, {\\itp} = %.3f', lab{iA}, a.df1, a.df2, a.F, a.pPerm); %#ok<SAGROW>
+    end
+end
 
 for isCompact = [false, true]
     if ~isCompact
@@ -63,6 +77,9 @@ for isCompact = [false, true]
             'sz_text_stats', 45, 'wd_idvd_ci', st.ci, 'showIndiv', false, 'iconScale', 0.11, ...
             'ylabelStr', {{'Agreement minus', 'lower bound, y − L(x)'}}, 'mainEffectText', true, 'mainEffectLines', 3, ...
             'sz_stats_small', st.ann, 'showLegend', true, 'sz_legend', st.ann, 'extraHeadroom', 0.75);
+        if ~isempty(statsLinesC)   % v3: three lines of ANOVA results, as many as v2
+            sty.statsLines = statsLinesC;
+        end
         axC = axes(fig, 'Units', 'pixels', 'Position', pos(3));
         cb_plotLocPanel(axC, cfg, H.dL, H.T, H.Floc, sty, C.Tc, C.FlocS, C.FlocHS);
         lgC = axC.UserData.legend; lgC.Units = 'pixels';
