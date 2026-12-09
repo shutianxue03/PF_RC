@@ -1,0 +1,67 @@
+Neri & Levi (2006) bounds: human-model agreement y (NoMul, held-out trials, deterministic response)
+vs human-human agreement x (double pass). 06-Dec-2026 18:07:19
+Points: median over 1000 iterations per observer x location; bounds at median x.
+Differences: y - L(x), y - M(x), y - U(x). Paired Wilcoxon signed-rank, two-tailed.
+Median difference with 95% bootstrap CI over observers (nBoot = 10000, rng(2,'twister')).
+W = sum of positive ranks; z = normal approximation (tie-corrected); p = signrank default (exact for n <= 15).
+nZero = zero differences (dropped by signrank).
+
+Set                                    Test       n nZero   median               95% CI      W       z        p p method   
+HM+LVM+UVM pooled                      y vs L    36     1  -0.0232 [ -0.0493,  -0.0104]     54   -4.28  1.9e-05 approximate
+HM+LVM+UVM pooled                      y vs M    36     0  -0.0767 [ -0.1029,  -0.0711]      0   -5.23  1.7e-07 approximate
+HM+LVM+UVM pooled                      y vs U    36     0  -0.1361 [ -0.1572,  -0.1291]      0   -5.23  1.7e-07 approximate
+HM+LVM+UVM per-observer average        y vs L    12     0  -0.0258 [ -0.0602,  -0.0026]      6   -2.59   0.0068 exact      
+HM+LVM+UVM per-observer average        y vs M    12     0  -0.0849 [ -0.1157,  -0.0628]      0   -3.06  0.00049 exact      
+HM+LVM+UVM per-observer average        y vs U    12     0  -0.1429 [ -0.1708,  -0.1230]      0   -3.06  0.00049 exact      
+LHM+UVM+RHM+LVM pooled                 y vs L    48     2  -0.0250 [ -0.0470,  -0.0091]    105   -4.76    2e-06 approximate
+LHM+UVM+RHM+LVM pooled                 y vs M    48     0  -0.0793 [ -0.1007,  -0.0703]      0   -6.03  1.6e-09 approximate
+LHM+UVM+RHM+LVM pooled                 y vs U    48     0  -0.1387 [ -0.1529,  -0.1289]      0   -6.03  1.6e-09 approximate
+LHM+UVM+RHM+LVM per-observer average   y vs L    12     0  -0.0248 [ -0.0607,  -0.0043]      3   -2.82   0.0024 exact      
+LHM+UVM+RHM+LVM per-observer average   y vs M    12     0  -0.0838 [ -0.1163,  -0.0645]      0   -3.06  0.00049 exact      
+LHM+UVM+RHM+LVM per-observer average   y vs U    12     0  -0.1418 [ -0.1719,  -0.1247]      0   -3.06  0.00049 exact      
+LHM                                    y vs L    12     0  -0.0311 [ -0.0571,  -0.0141]      3   -2.82   0.0024 exact      
+LHM                                    y vs M    12     0  -0.0900 [ -0.1092,  -0.0755]      0   -3.06  0.00049 exact      
+LHM                                    y vs U    12     0  -0.1460 [ -0.1631,  -0.1369]      0   -3.06  0.00049 exact      
+UVM                                    y vs L    12     0  -0.0172 [ -0.0413,  -0.0002]      9   -2.35    0.016 exact      
+UVM                                    y vs M    12     0  -0.0760 [ -0.0996,  -0.0602]      0   -3.06  0.00049 exact      
+UVM                                    y vs U    12     0  -0.1351 [ -0.1578,  -0.1193]      0   -3.06  0.00049 exact      
+RHM                                    y vs L    12     1  -0.0244 [ -0.0489,  -0.0023]      9   -2.13    0.032 exact      
+RHM                                    y vs M    12     0  -0.0787 [ -0.1055,  -0.0640]      0   -3.06  0.00049 exact      
+RHM                                    y vs U    12     0  -0.1330 [ -0.1621,  -0.1258]      0   -3.06  0.00049 exact      
+LVM                                    y vs L    12     1  -0.0244 [ -0.0656,  -0.0023]      8   -2.22    0.024 exact      
+LVM                                    y vs M    12     0  -0.0767 [ -0.1227,  -0.0624]      0   -3.06  0.00049 exact      
+LVM                                    y vs U    12     0  -0.1329 [ -0.1797,  -0.1226]      0   -3.06  0.00049 exact      
+HM                                     y vs L    12     0  -0.0232 [ -0.0553,  -0.0120]      1   -2.98  0.00098 exact      
+HM                                     y vs M    12     0  -0.0791 [ -0.1101,  -0.0731]      0   -3.06  0.00049 exact      
+HM                                     y vs U    12     0  -0.1362 [ -0.1631,  -0.1332]      0   -3.06  0.00049 exact      
+VM                                     y vs L    12     0  -0.0268 [ -0.0565,  +0.0044]     10   -2.27    0.021 exact      
+VM                                     y vs M    12     0  -0.0879 [ -0.1087,  -0.0567]      0   -3.06  0.00049 exact      
+VM                                     y vs U    12     0  -0.1478 [ -0.1643,  -0.1178]      0   -3.06  0.00049 exact      
+
+Position in the band, (y - L)/(U - L) at the medians (0 = L, 0.5 = M, 1 = U):
+  LHM  median -0.26, range [-1.27, 0.07], below L: 10/12, above U: 0/12
+  UVM  median -0.14, range [-0.98, 0.12], below L: 9/12, above U: 0/12
+  RHM  median -0.22, range [-1.18, 0.23], below L: 9/12, above U: 0/12
+  LVM  median -0.23, range [-1.26, 0.23], below L: 9/12, above U: 0/12
+  HM   median -0.20, range [-1.16, 0.04], below L: 11/12, above U: 0/12
+  VM   median -0.22, range [-0.79, 0.10], below L: 8/12, above U: 0/12
+  HM+LVM+UVM pooled: median -0.20; below L: 29/36; above U: 0/36
+
+Location effect on y - L(x) (LHM, RHM, LVM, UVM; observers as blocks): Friedman chi2(3) = 4.06, p = 0.255, Kendall W = 0.11, n = 12
+  p >= .05: no follow-up tests.
+
+Group means of per-observer medians:
+  LHM  x = 0.695, y = 0.654, L = 0.695, M = 0.752, U = 0.810
+  UVM  x = 0.693, y = 0.669, L = 0.693, M = 0.750, U = 0.808
+  RHM  x = 0.697, y = 0.668, L = 0.697, M = 0.754, U = 0.811
+  LVM  x = 0.704, y = 0.667, L = 0.704, M = 0.761, U = 0.817
+  HM   x = 0.695, y = 0.662, L = 0.695, M = 0.753, U = 0.810
+  VM   x = 0.698, y = 0.668, L = 0.698, M = 0.755, U = 0.813
+
+Diagnostic (HM+LVM+UVM, n = 36 points): agreement expected by the fitted NoMul on the same held-out trials
+  xMod = predicted double-pass agreement; yMod = mean max(pYES, 1 - pYES); medians over iterations.
+  observed x - xMod: median -0.0009 [range -0.0073, +0.0060]
+  observed y - yMod: median +0.0089 [range -0.0153, +0.0268]
+  model-expected yMod - L(xMod): median -0.0296; below L: 33/36
+  shared-noise fraction Nshared^2/(Nadd^2 + Nshared^2): median 0.41 [range 0.24, 0.69]
+  Spearman rho(shared fraction, y - L) = -0.85, p = 3.2e-11 (pooled points, not independent)

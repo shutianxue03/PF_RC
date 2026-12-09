@@ -1,0 +1,180 @@
+Eq 12 rescaling check (reviewer 2, comment 16). Written 06-Dec-2026 19:21:49
+s = SD_all / SD_pooled, SD_pooled = sqrt((SD_absent^2 + SD_present^2)/2), population SDs of V' in each
+training split (the data each fit used). New parameters = original x s (Nadd, Nshared, criterion); no refit.
+
+== s ==
+all 5 locations                  median 1.264, range across observers 1.011-1.535 (across splits 0.992-1.945)
+perifovea (LHM, UVM, RHM, LVM)   median 1.292, range across observers 1.011-1.535 (across splits 0.992-1.945)
+Fovea                            median 1.228, range across observers 1.176-1.329 (across splits 1.082-1.497)
+LHM                              median 1.229, range across observers 1.011-1.518 (across splits 0.992-1.777)
+UVM                              median 1.302, range across observers 1.138-1.535 (across splits 0.996-1.945)
+RHM                              median 1.291, range across observers 1.102-1.433 (across splits 1.000-1.687)
+LVM                              median 1.344, range across observers 1.064-1.439 (across splits 0.995-1.688)
+One-way RM-ANOVA on s across LHM, UVM, RHM, LVM (fxn_drawBars): F(3,33) = 0.69, p = 0.569, eta2p = 0.13 [0.02, 0.38]
+   LHM - UVM = -0.06 [-0.11, -0.02] (95% CI), t = 2.61, p = 0.025
+   LHM - RHM = -0.02 [-0.12, 0.07] (95% CI), t = 0.48, p = 0.647
+   LHM - LVM = -0.04 [-0.13, 0.07] (95% CI), t = 0.71, p = 0.505
+   UVM - RHM = 0.04 [-0.05, 0.12] (95% CI), t = 0.83, p = 0.420
+   UVM - LVM = 0.02 [-0.07, 0.13] (95% CI), t = 0.48, p = 0.639
+   RHM - LVM = -0.01 [-0.08, 0.05] (95% CI), t = 0.41, p = 0.685
+d_V check: max |s - sqrt(1 + d_V^2/4)| = 0.0412 (relative 0.0316) at YK RHM split 738 (n_absent = 364, n_present = 236, s = 1.3013, sqrt(1+d^2/4) = 1.3424).
+   The formula is exact only for equal class sizes (2.5% of splits; max |diff| there 1.3e-15);
+   on observer x location medians the max |diff| is 0.0020. Exact unequal-n identity: max |diff| 1.8e-15.
+Population vs sample SD_all (the code divides by the sample SD): ratio 1.00070-1.00086, a near-constant factor.
+
+== Invariance (joint NLL, fxn_getError_v8, Model B2) ==
+YK LHM split    1: s = 1.3533, NLL(V', theta) = 544.366847, NLL(s V', s theta) = 544.366847, |diff| = 0; saved nLL_train = 544.366847; control NLL(s V', theta) = 611.114
+YK LHM split  437: s = 1.4732, NLL(V', theta) = 518.311259, NLL(s V', s theta) = 518.311259, |diff| = 0; saved nLL_train = 518.311259; control NLL(s V', theta) = 638.704
+YK LHM split 1000: s = 1.4161, NLL(V', theta) = 541.314710, NLL(s V', s theta) = 541.314710, |diff| = 0; saved nLL_train = 541.314710; control NLL(s V', theta) = 636.400
+HA UVM split   12: s = 1.1970, NLL(V', theta) = 606.648166, NLL(s V', s theta) = 606.648166, |diff| = 0; saved nLL_train = 606.648166; control NLL(s V', theta) = 613.545
+HA UVM split  501: s = 1.1728, NLL(V', theta) = 607.053081, NLL(s V', s theta) = 607.053081, |diff| = 0; saved nLL_train = 607.053081; control NLL(s V', theta) = 609.427
+HA UVM split  873: s = 1.4486, NLL(V', theta) = 568.481254, NLL(s V', s theta) = 568.481254, |diff| = 0; saved nLL_train = 568.481254; control NLL(s V', theta) = 637.699
+
+== Bounds (original BADS bounds: Nadd [0, 4], Nshared [0, 3], criterion [min, max] of V' in the job file; not clipped) ==
+Nadd     original  all    outside     0 of 60000 splits (0.00%; above 0, below 0); at a bound 0
+Nadd     original  Fovea  outside     0 of 12000 splits (0.00%; above 0, below 0); at a bound 0
+Nadd     original  LHM    outside     0 of 12000 splits (0.00%; above 0, below 0); at a bound 0
+Nadd     original  UVM    outside     0 of 12000 splits (0.00%; above 0, below 0); at a bound 0
+Nadd     original  RHM    outside     0 of 12000 splits (0.00%; above 0, below 0); at a bound 0
+Nadd     original  LVM    outside     0 of 12000 splits (0.00%; above 0, below 0); at a bound 0
+Nadd     rescaled  all    outside   156 of 60000 splits (0.26%; above 156, below 0); at a bound 0
+Nadd     rescaled  Fovea  outside     0 of 12000 splits (0.00%; above 0, below 0); at a bound 0
+Nadd     rescaled  LHM    outside     6 of 12000 splits (0.05%; above 6, below 0); at a bound 0
+Nadd     rescaled  UVM    outside    65 of 12000 splits (0.54%; above 65, below 0); at a bound 0
+Nadd     rescaled  RHM    outside    36 of 12000 splits (0.30%; above 36, below 0); at a bound 0
+Nadd     rescaled  LVM    outside    49 of 12000 splits (0.41%; above 49, below 0); at a bound 0
+Nshared  original  all    outside     0 of 60000 splits (0.00%; above 0, below 0); at a bound 911
+Nshared  original  Fovea  outside     0 of 12000 splits (0.00%; above 0, below 0); at a bound 0
+Nshared  original  LHM    outside     0 of 12000 splits (0.00%; above 0, below 0); at a bound 499
+Nshared  original  UVM    outside     0 of 12000 splits (0.00%; above 0, below 0); at a bound 54
+Nshared  original  RHM    outside     0 of 12000 splits (0.00%; above 0, below 0); at a bound 22
+Nshared  original  LVM    outside     0 of 12000 splits (0.00%; above 0, below 0); at a bound 336
+Nshared  rescaled  all    outside  1220 of 60000 splits (2.03%; above 1220, below 0); at a bound 13
+Nshared  rescaled  Fovea  outside     0 of 12000 splits (0.00%; above 0, below 0); at a bound 0
+Nshared  rescaled  LHM    outside   538 of 12000 splits (4.48%; above 538, below 0); at a bound 0
+Nshared  rescaled  UVM    outside   143 of 12000 splits (1.19%; above 143, below 0); at a bound 3
+Nshared  rescaled  RHM    outside    68 of 12000 splits (0.57%; above 68, below 0); at a bound 5
+Nshared  rescaled  LVM    outside   471 of 12000 splits (3.92%; above 471, below 0); at a bound 5
+cNOM     original  all    outside     0 of 60000 splits (0.00%; above 0, below 0); at a bound 186
+cNOM     original  Fovea  outside     0 of 12000 splits (0.00%; above 0, below 0); at a bound 0
+cNOM     original  LHM    outside     0 of 12000 splits (0.00%; above 0, below 0); at a bound 7
+cNOM     original  UVM    outside     0 of 12000 splits (0.00%; above 0, below 0); at a bound 46
+cNOM     original  RHM    outside     0 of 12000 splits (0.00%; above 0, below 0); at a bound 12
+cNOM     original  LVM    outside     0 of 12000 splits (0.00%; above 0, below 0); at a bound 121
+cNOM     rescaled  all    outside   236 of 60000 splits (0.39%; above 224, below 12); at a bound 0
+cNOM     rescaled  Fovea  outside    46 of 12000 splits (0.38%; above 46, below 0); at a bound 0
+cNOM     rescaled  LHM    outside     5 of 12000 splits (0.04%; above 2, below 3); at a bound 0
+cNOM     rescaled  UVM    outside    99 of 12000 splits (0.82%; above 96, below 3); at a bound 0
+cNOM     rescaled  RHM    outside     0 of 12000 splits (0.00%; above 0, below 0); at a bound 0
+cNOM     rescaled  LVM    outside    86 of 12000 splits (0.72%; above 80, below 6); at a bound 0
+
+== Results: original -> rescaled ==
+[Fig 9A] Additive noise across HM, VM | RM one-way ANOVA | F(1,11): 0.290, p = 0.593  ->  0.000, p = 0.949
+[Fig 9A] Additive noise across HM, VM | RM one-way ANOVA | partial eta squared: 0.060 [0.000, 0.550] (95% CI, permutation), p = 0.593  ->  0.040 [0.000, 0.470] (95% CI, permutation), p = 0.949
+[Fig 9A] Additive noise across HM, VM | HM - VM | paired difference (bootstrap median): 0.050 [-0.120, 0.200] (95% CI, two-tailed), p = 0.603  ->  -0.000 [-0.240, 0.200] (95% CI, two-tailed), p = 0.948
+[Fig 9A] Shared noise across HM, VM | RM one-way ANOVA | F(1,11): 0.200, p = 0.650  ->  0.080, p = 0.786
+[Fig 9A] Shared noise across HM, VM | RM one-way ANOVA | partial eta squared: 0.050 [0.000, 0.400] (95% CI, permutation), p = 0.650  ->  0.050 [0.000, 0.470] (95% CI, permutation), p = 0.786
+[Fig 9A] Shared noise across HM, VM | HM - VM | paired difference (bootstrap median): 0.030 [-0.090, 0.150] (95% CI, two-tailed), p = 0.658  ->  -0.020 [-0.140, 0.110] (95% CI, two-tailed), p = 0.777   <<< DIRECTION
+[Fig 9B] Additive noise across LVM, UVM | RM one-way ANOVA | F(1,11): 0.000, p = 0.992  ->  0.050, p = 0.828
+[Fig 9B] Additive noise across LVM, UVM | RM one-way ANOVA | partial eta squared: 0.040 [0.000, 0.400] (95% CI, permutation), p = 0.992  ->  0.040 [0.000, 0.400] (95% CI, permutation), p = 0.828
+[Fig 9B] Additive noise across LVM, UVM | LVM - UVM | paired difference (bootstrap median): 0.000 [-0.300, 0.290] (95% CI, two-tailed), p = 0.991  ->  -0.040 [-0.410, 0.290] (95% CI, two-tailed), p = 0.831
+[Fig 9B] Shared noise across LVM, UVM | RM one-way ANOVA | F(1,11): 0.210, p = 0.655  ->  0.070, p = 0.802
+[Fig 9B] Shared noise across LVM, UVM | RM one-way ANOVA | partial eta squared: 0.050 [0.000, 0.460] (95% CI, permutation), p = 0.655  ->  0.050 [0.000, 0.440] (95% CI, permutation), p = 0.802
+[Fig 9B] Shared noise across LVM, UVM | LVM - UVM | paired difference (bootstrap median): 0.060 [-0.190, 0.390] (95% CI, two-tailed), p = 0.649  ->  0.030 [-0.200, 0.310] (95% CI, two-tailed), p = 0.797
+[text (location effect)] Additive noise across HM, LVM, UVM | RM one-way ANOVA | F(2,22): 0.140, p = 0.862  ->  0.030, p = 0.962
+[text (location effect)] Additive noise across HM, LVM, UVM | RM one-way ANOVA | partial eta squared: 0.070 [0.000, 0.340] (95% CI, permutation), p = 0.862  ->  0.060 [0.000, 0.310] (95% CI, permutation), p = 0.962
+[text (location effect)] Additive noise across HM, LVM, UVM | HM - LVM | paired difference (bootstrap median): 0.060 [-0.140, 0.260] (95% CI, two-tailed), p = 0.582  ->  0.030 [-0.260, 0.270] (95% CI, two-tailed), p = 0.868
+[text (location effect)] Additive noise across HM, LVM, UVM | HM - UVM | paired difference (bootstrap median): 0.060 [-0.180, 0.290] (95% CI, two-tailed), p = 0.632  ->  -0.010 [-0.330, 0.270] (95% CI, two-tailed), p = 0.919   <<< DIRECTION
+[text (location effect)] Additive noise across HM, LVM, UVM | LVM - UVM | paired difference (bootstrap median): 0.000 [-0.300, 0.290] (95% CI, two-tailed), p = 0.991  ->  -0.040 [-0.410, 0.290] (95% CI, two-tailed), p = 0.831
+[text (location effect)] Shared noise across HM, LVM, UVM | RM one-way ANOVA | F(2,22): 0.240, p = 0.804  ->  0.050, p = 0.946
+[text (location effect)] Shared noise across HM, LVM, UVM | RM one-way ANOVA | partial eta squared: 0.070 [0.000, 0.360] (95% CI, permutation), p = 0.804  ->  0.060 [0.000, 0.330] (95% CI, permutation), p = 0.946
+[text (location effect)] Shared noise across HM, LVM, UVM | HM - LVM | paired difference (bootstrap median): 0.010 [-0.240, 0.210] (95% CI, two-tailed), p = 0.976  ->  -0.020 [-0.220, 0.160] (95% CI, two-tailed), p = 0.791   <<< DIRECTION
+[text (location effect)] Shared noise across HM, LVM, UVM | HM - UVM | paired difference (bootstrap median): 0.070 [-0.070, 0.220] (95% CI, two-tailed), p = 0.347  ->  0.010 [-0.160, 0.170] (95% CI, two-tailed), p = 0.911
+[text (location effect)] Shared noise across HM, LVM, UVM | LVM - UVM | paired difference (bootstrap median): 0.060 [-0.190, 0.390] (95% CI, two-tailed), p = 0.649  ->  0.030 [-0.200, 0.310] (95% CI, two-tailed), p = 0.797
+[Fig 9C] Additive noise vs CS (location-level, HM, LVM, UVM) | location-adjusted | Pearson r: -0.285 [-0.654, 0.243] (95% CI, two-tailed), p = 0.232  ->  -0.484 [-0.766, -0.019] (95% CI, two-tailed), p = 0.031   <<< SIGNIFICANCE: n.s. -> significant
+[Fig 9C] Additive noise vs CS (location-level, HM, LVM, UVM) | location-adjusted | Spearman rho: -0.255 [-0.700, 0.349] (95% CI, two-tailed), p = 0.295  ->  -0.403 [-0.770, 0.143] (95% CI, two-tailed), p = 0.097
+[Fig 9C] Shared noise vs CS (location-level, HM, LVM, UVM) | location-adjusted | Pearson r: 0.256 [0.059, 0.463] (95% CI, two-tailed), p = 0.139  ->  -0.034 [-0.341, 0.241] (95% CI, two-tailed), p = 0.845   <<< DIRECTION
+[Fig 9C] Shared noise vs CS (location-level, HM, LVM, UVM) | location-adjusted | Spearman rho: 0.326 [0.075, 0.531] (95% CI, two-tailed), p = 0.057  ->  -0.001 [-0.297, 0.289] (95% CI, two-tailed), p = 0.996   <<< DIRECTION
+[Fig 8C] Additive noise vs pA (location-level, HM, LVM, UVM) | location-adjusted | Pearson r: -0.858 [-0.937, -0.760] (95% CI, two-tailed), p = 0.000  ->  -0.930 [-0.970, -0.866] (95% CI, two-tailed), p = 0.000
+[Fig 8C] Additive noise vs pA (location-level, HM, LVM, UVM) | location-adjusted | Spearman rho: -0.874 [-0.952, -0.729] (95% CI, two-tailed), p = 0.000  ->  -0.940 [-0.981, -0.830] (95% CI, two-tailed), p = 0.000
+[Fig 8C] Shared noise vs pA (location-level, HM, LVM, UVM) | location-adjusted | Pearson r: -0.012 [-0.255, 0.242] (95% CI, two-tailed), p = 0.954  ->  -0.189 [-0.460, 0.075] (95% CI, two-tailed), p = 0.316
+[Fig 8C] Shared noise vs pA (location-level, HM, LVM, UVM) | location-adjusted | Spearman rho: -0.069 [-0.373, 0.217] (95% CI, two-tailed), p = 0.708  ->  -0.276 [-0.563, 0.017] (95% CI, two-tailed), p = 0.106
+[Fig 9D] CS HVA vs Additive noise HVA | zero-order | Spearman rho (bootstrap median): -0.632 [-0.957, 0.054] (95% CI, two-tailed), p = 0.036  ->  -0.781 [-0.978, -0.312] (90% CI, one-tailed (observed direction)), p = 0.003   <<< tail: two-tailed -> one-tailed (observed direction)
+[Fig 9D] CS HVA vs Additive noise HVA | zero-order | Spearman rho (observed): -0.615, p = 0.036  ->  -0.755, p = 0.003   <<< tail: two-tailed -> one-tailed (observed direction)
+[Fig 9D] CS HVA vs Shared noise HVA | zero-order | Spearman rho (bootstrap median): -0.057 [-0.703, 0.613] (95% CI, two-tailed), p = 0.849  ->  -0.379 [-0.825, 0.411] (95% CI, two-tailed), p = 0.252
+[Fig 9D] CS HVA vs Shared noise HVA | zero-order | Spearman rho (observed): -0.063, p = 0.849  ->  -0.364, p = 0.252
+[Fig 9E] CS VMA vs Additive noise VMA | zero-order | Spearman rho (bootstrap median): -0.029 [-0.728, 0.634] (95% CI, two-tailed), p = 0.904  ->  -0.200 [-0.756, 0.431] (90% CI, one-tailed (observed direction)), p = 0.275   <<< tail: two-tailed -> one-tailed (observed direction)
+[Fig 9E] CS VMA vs Additive noise VMA | zero-order | Spearman rho (observed): -0.042, p = 0.904  ->  -0.196, p = 0.275   <<< tail: two-tailed -> one-tailed (observed direction)
+[Fig 9E] CS VMA vs Shared noise VMA | zero-order | Spearman rho (bootstrap median): 0.221 [-0.448, 0.744] (95% CI, two-tailed), p = 0.491  ->  0.147 [-0.577, 0.735] (95% CI, two-tailed), p = 0.684
+[Fig 9E] CS VMA vs Shared noise VMA | zero-order | Spearman rho (observed): 0.217, p = 0.491  ->  0.133, p = 0.684
+[Appendix E] additive internal noise vs cSDT (location-level, HM, LVM, UVM) | x: cSDT (z units) | location-adjusted Pearson r: 0.050 [-0.274, 0.436] (95% CI, two-tailed), p = 0.822  ->  0.018 [-0.358, 0.464] (95% CI, two-tailed), p = 0.946
+[Appendix E] additive internal noise HVA vs shifted-cSDT index HVA | x: shifted-cSDT index | Spearman rho (bootstrap median): 0.196 [-0.489, 0.715] (95% CI, two-tailed), p = 0.592  ->  -0.004 [-0.690, 0.597] (95% CI, two-tailed), p = 0.959   <<< DIRECTION
+[Appendix E] additive internal noise VMA vs shifted-cSDT index VMA | x: shifted-cSDT index | Spearman rho (bootstrap median): 0.649 [0.102, 0.912] (95% CI, two-tailed), p = 0.026  ->  0.724 [0.285, 0.957] (95% CI, two-tailed), p = 0.010
+[Appendix E] shared internal noise vs cSDT (location-level, HM, LVM, UVM) | x: cSDT (z units) | location-adjusted Pearson r: 0.169 [-0.096, 0.380] (95% CI, two-tailed), p = 0.378  ->  0.150 [-0.083, 0.395] (95% CI, two-tailed), p = 0.405
+[Appendix E] shared internal noise HVA vs shifted-cSDT index HVA | x: shifted-cSDT index | Spearman rho (bootstrap median): 0.382 [-0.325, 0.849] (95% CI, two-tailed), p = 0.226  ->  0.173 [-0.461, 0.723] (95% CI, two-tailed), p = 0.585
+[Appendix E] shared internal noise VMA vs shifted-cSDT index VMA | x: shifted-cSDT index | Spearman rho (bootstrap median): 0.567 [-0.076, 0.814] (95% CI, two-tailed), p = 0.056  ->  0.693 [0.092, 0.943] (95% CI, two-tailed), p = 0.021   <<< SIGNIFICANCE: n.s. -> significant
+[Appendix E] additive internal noise vs cNOM (location-level, HM, LVM, UVM) | x: cNOM (a.u.) | location-adjusted Pearson r: 0.147 [-0.231, 0.686] (95% CI, two-tailed), p = 0.547  ->  0.269 [-0.051, 0.697] (95% CI, two-tailed), p = 0.257
+[Appendix E] additive internal noise HVA vs shifted-cNOM index HVA | x: shifted-cNOM index | Spearman rho (bootstrap median): 0.293 [-0.351, 0.756] (95% CI, two-tailed), p = 0.360  ->  0.163 [-0.479, 0.662] (95% CI, two-tailed), p = 0.590
+[Appendix E] additive internal noise VMA vs shifted-cNOM index VMA | x: shifted-cNOM index | Spearman rho (bootstrap median): 0.345 [-0.299, 0.839] (95% CI, two-tailed), p = 0.262  ->  0.279 [-0.390, 0.771] (95% CI, two-tailed), p = 0.409
+[Appendix E] shared internal noise vs cNOM (location-level, HM, LVM, UVM) | x: cNOM (a.u.) | location-adjusted Pearson r: -0.029 [-0.579, 0.453] (95% CI, two-tailed), p = 0.878  ->  -0.011 [-0.277, 0.322] (95% CI, two-tailed), p = 0.945
+[Appendix E] shared internal noise HVA vs shifted-cNOM index HVA | x: shifted-cNOM index | Spearman rho (bootstrap median): 0.011 [-0.688, 0.644] (95% CI, two-tailed), p = 1.000  ->  -0.160 [-0.652, 0.475] (95% CI, two-tailed), p = 0.628   <<< DIRECTION
+[Appendix E] shared internal noise VMA vs shifted-cNOM index VMA | x: shifted-cNOM index | Spearman rho (bootstrap median): 0.445 [-0.234, 0.866] (95% CI, two-tailed), p = 0.150  ->  0.482 [-0.312, 0.949] (95% CI, two-tailed), p = 0.129
+[Appendix E] CS HVA vs additive internal noise HVA | zero-order (paper) | Spearman rho (bootstrap median): -0.632 [-0.957, 0.054] (95% CI, two-tailed), p = 0.041  ->  -0.781 [-0.993, -0.171] (95% CI, two-tailed), p = 0.009
+[Appendix E] CS HVA vs additive internal noise HVA | partial, controlling for c_SDT difference HVA | partial Spearman rho (bootstrap median): -0.781 [-0.967, -0.295] (95% CI, two-tailed), p = 0.012  ->  -0.841 [-0.992, -0.368] (95% CI, two-tailed), p = 0.003
+[Appendix E] CS VMA vs additive internal noise VMA | zero-order (paper) | Spearman rho (bootstrap median): -0.029 [-0.728, 0.634] (95% CI, two-tailed), p = 0.898  ->  -0.200 [-0.823, 0.548] (95% CI, two-tailed), p = 0.543
+[Appendix E] CS VMA vs additive internal noise VMA | partial, controlling for c_SDT difference VMA | partial Spearman rho (bootstrap median): 0.024 [-0.719, 0.702] (95% CI, two-tailed), p = 0.901  ->  -0.183 [-0.833, 0.590] (95% CI, two-tailed), p = 0.631   <<< DIRECTION
+[Appendix F (Fig S9)] Additive noise vs gain (location) | zero-order | Pearson r (location-adjusted): -0.699 [-0.859, -0.424] (95% CI, two-tailed), p = 0.001  ->  -0.768 [-0.881, -0.585] (95% CI, two-tailed), p = 0.001
+[Appendix F (Fig S9)] Additive noise vs gain (HVA) | zero-order | Spearman rho: -0.527 [-0.830, -0.108] (90% CI, one-tailed (min of L/R)), p = 0.043  ->  -0.520 [-0.799, -0.105] (90% CI, one-tailed (min of L/R)), p = 0.045
+[Appendix F (Fig S9)] Additive noise vs gain (HVA) | partial, controlling for c_SDT difference | partial Spearman rho: -0.565 [-0.862, -0.114] (90% CI, one-tailed (min of L/R)), p = 0.044  ->  -0.532 [-0.818, -0.093] (90% CI, one-tailed (min of L/R)), p = 0.054   <<< SIGNIFICANCE: significant -> n.s.
+[Appendix F (Fig S9)] Additive noise vs gain (VMA) | zero-order | Spearman rho: -0.587 [-0.810, -0.209] (90% CI, one-tailed (min of L/R)), p = 0.027  ->  -0.528 [-0.778, -0.118] (90% CI, one-tailed (min of L/R)), p = 0.041
+[Appendix F (Fig S9)] Additive noise vs gain (VMA) | partial, controlling for c_SDT difference | partial Spearman rho: -0.309 [-0.691, 0.246] (90% CI, one-tailed (min of L/R)), p = 0.175  ->  -0.153 [-0.583, 0.350] (90% CI, one-tailed (min of L/R)), p = 0.337
+[Appendix F (Fig S9)] Additive noise vs ORIwidth (location) | zero-order | Pearson r (location-adjusted): -0.401 [-0.765, 0.044] (95% CI, two-tailed), p = 0.055  ->  -0.455 [-0.759, -0.092] (95% CI, two-tailed), p = 0.033   <<< SIGNIFICANCE: n.s. -> significant
+[Appendix F (Fig S9)] Additive noise vs ORIwidth (HVA) | zero-order | Spearman rho: -0.369 [-0.865, 0.233] (95% CI, two-tailed), p = 0.225  ->  -0.271 [-0.695, 0.236] (90% CI, one-tailed (min of L/R)), p = 0.215   <<< tail: two-tailed -> one-tailed (min of L/R)
+[Appendix F (Fig S9)] Additive noise vs ORIwidth (HVA) | partial, controlling for c_SDT difference | partial Spearman rho: -0.342 [-0.858, 0.307] (95% CI, two-tailed), p = 0.295  ->  -0.278 [-0.729, 0.218] (90% CI, one-tailed (min of L/R)), p = 0.212   <<< tail: two-tailed -> one-tailed (min of L/R)
+[Appendix F (Fig S9)] Additive noise vs ORIwidth (VMA) | zero-order | Spearman rho: -0.152 [-0.692, 0.449] (95% CI, two-tailed), p = 0.636  ->  -0.142 [-0.591, 0.448] (90% CI, one-tailed (min of L/R)), p = 0.339   <<< tail: two-tailed -> one-tailed (min of L/R)
+[Appendix F (Fig S9)] Additive noise vs ORIwidth (VMA) | partial, controlling for c_SDT difference | partial Spearman rho: 0.235 [-0.493, 0.818] (95% CI, two-tailed), p = 0.484  ->  0.325 [-0.259, 0.817] (90% CI, one-tailed (min of L/R)), p = 0.172   <<< tail: two-tailed -> one-tailed (min of L/R)
+[Appendix F (Fig S9)] Additive noise vs SFgain (location) | zero-order | Pearson r (location-adjusted): 0.144 [-0.192, 0.550] (95% CI, two-tailed), p = 0.480  ->  0.119 [-0.232, 0.492] (95% CI, two-tailed), p = 0.563
+[Appendix F (Fig S9)] Additive noise vs SFgain (HVA) | zero-order | Spearman rho: 0.088 [-0.635, 0.727] (95% CI, two-tailed), p = 0.806  ->  -0.028 [-0.707, 0.629] (95% CI, two-tailed), p = 0.945   <<< DIRECTION
+[Appendix F (Fig S9)] Additive noise vs SFgain (HVA) | partial, controlling for c_SDT difference | partial Spearman rho: 0.017 [-0.710, 0.770] (95% CI, two-tailed), p = 0.969  ->  -0.025 [-0.732, 0.812] (95% CI, two-tailed), p = 0.935   <<< DIRECTION
+[Appendix F (Fig S9)] Additive noise vs SFgain (VMA) | zero-order | Spearman rho: 0.310 [-0.317, 0.802] (95% CI, two-tailed), p = 0.332  ->  0.193 [-0.434, 0.728] (95% CI, two-tailed), p = 0.566
+[Appendix F (Fig S9)] Additive noise vs SFgain (VMA) | partial, controlling for c_SDT difference | partial Spearman rho: 0.188 [-0.524, 0.783] (95% CI, two-tailed), p = 0.575  ->  -0.008 [-0.697, 0.710] (95% CI, two-tailed), p = 0.982   <<< DIRECTION
+[Appendix F (Fig S9)] Additive noise vs SFwidth (location) | zero-order | Pearson r (location-adjusted): -0.346 [-0.589, -0.073] (95% CI, two-tailed), p = 0.030  ->  -0.363 [-0.581, -0.102] (95% CI, two-tailed), p = 0.032
+[Appendix F (Fig S9)] Additive noise vs SFwidth (HVA) | zero-order | Spearman rho: -0.426 [-0.850, 0.214] (90% CI, one-tailed (min of L/R)), p = 0.106  ->  -0.522 [-0.886, 0.061] (90% CI, one-tailed (min of L/R)), p = 0.054
+[Appendix F (Fig S9)] Additive noise vs SFwidth (HVA) | partial, controlling for c_SDT difference | partial Spearman rho: -0.371 [-0.855, 0.223] (90% CI, one-tailed (min of L/R)), p = 0.130  ->  -0.546 [-0.902, 0.005] (90% CI, one-tailed (min of L/R)), p = 0.041   <<< SIGNIFICANCE: n.s. -> significant
+[Appendix F (Fig S9)] Additive noise vs SFwidth (VMA) | zero-order | Spearman rho: -0.413 [-0.700, 0.022] (90% CI, one-tailed (min of L/R)), p = 0.100  ->  -0.393 [-0.765, 0.161] (90% CI, one-tailed (min of L/R)), p = 0.126
+[Appendix F (Fig S9)] Additive noise vs SFwidth (VMA) | partial, controlling for c_SDT difference | partial Spearman rho: -0.415 [-0.721, 0.064] (90% CI, one-tailed (min of L/R)), p = 0.111  ->  -0.383 [-0.756, 0.126] (90% CI, one-tailed (min of L/R)), p = 0.133
+[Appendix F (Fig S9)] Shared noise vs gain (location) | zero-order | Pearson r (location-adjusted): -0.174 [-0.491, 0.220] (95% CI, two-tailed), p = 0.372  ->  -0.389 [-0.616, -0.101] (95% CI, two-tailed), p = 0.026   <<< SIGNIFICANCE: n.s. -> significant
+[Appendix F (Fig S9)] Shared noise vs gain (HVA) | zero-order | Spearman rho: -0.353 [-0.715, 0.197] (95% CI, two-tailed), p = 0.261  ->  -0.543 [-0.815, -0.071] (90% CI, one-tailed (min of L/R)), p = 0.041   <<< SIGNIFICANCE: n.s. -> significant; tail: two-tailed -> one-tailed (min of L/R)
+[Appendix F (Fig S9)] Shared noise vs gain (HVA) | partial, controlling for c_SDT difference | partial Spearman rho: -0.428 [-0.864, 0.238] (95% CI, two-tailed), p = 0.198  ->  -0.570 [-0.897, -0.131] (90% CI, one-tailed (min of L/R)), p = 0.047   <<< SIGNIFICANCE: n.s. -> significant; tail: two-tailed -> one-tailed (min of L/R)
+[Appendix F (Fig S9)] Shared noise vs gain (VMA) | zero-order | Spearman rho: -0.651 [-0.885, -0.222] (95% CI, two-tailed), p = 0.026  ->  -0.779 [-0.957, -0.513] (90% CI, one-tailed (min of L/R)), p = 0.001   <<< tail: two-tailed -> one-tailed (min of L/R)
+[Appendix F (Fig S9)] Shared noise vs gain (VMA) | partial, controlling for c_SDT difference | partial Spearman rho: -0.495 [-0.873, 0.149] (95% CI, two-tailed), p = 0.124  ->  -0.643 [-0.939, -0.302] (90% CI, one-tailed (min of L/R)), p = 0.015   <<< SIGNIFICANCE: n.s. -> significant; tail: two-tailed -> one-tailed (min of L/R)
+[Appendix F (Fig S9)] Shared noise vs ORIwidth (location) | zero-order | Pearson r (location-adjusted): -0.085 [-0.481, 0.395] (95% CI, two-tailed), p = 0.706  ->  -0.228 [-0.559, 0.180] (95% CI, two-tailed), p = 0.214
+[Appendix F (Fig S9)] Shared noise vs ORIwidth (HVA) | zero-order | Spearman rho: -0.269 [-0.772, 0.343] (95% CI, two-tailed), p = 0.416  ->  -0.279 [-0.855, 0.343] (95% CI, two-tailed), p = 0.421
+[Appendix F (Fig S9)] Shared noise vs ORIwidth (HVA) | partial, controlling for c_SDT difference | partial Spearman rho: -0.193 [-0.856, 0.455] (95% CI, two-tailed), p = 0.580  ->  -0.235 [-0.886, 0.342] (95% CI, two-tailed), p = 0.486
+[Appendix F (Fig S9)] Shared noise vs ORIwidth (VMA) | zero-order | Spearman rho: -0.394 [-0.804, 0.219] (95% CI, two-tailed), p = 0.191  ->  -0.510 [-0.891, 0.128] (95% CI, two-tailed), p = 0.085
+[Appendix F (Fig S9)] Shared noise vs ORIwidth (VMA) | partial, controlling for c_SDT difference | partial Spearman rho: -0.183 [-0.778, 0.650] (95% CI, two-tailed), p = 0.577  ->  -0.291 [-0.866, 0.650] (95% CI, two-tailed), p = 0.376
+[Appendix F (Fig S9)] Shared noise vs SFgain (location) | zero-order | Pearson r (location-adjusted): 0.204 [-0.071, 0.456] (95% CI, two-tailed), p = 0.277  ->  0.230 [-0.058, 0.499] (95% CI, two-tailed), p = 0.193
+[Appendix F (Fig S9)] Shared noise vs SFgain (HVA) | zero-order | Spearman rho: 0.142 [-0.609, 0.716] (95% CI, two-tailed), p = 0.679  ->  -0.180 [-0.757, 0.504] (95% CI, two-tailed), p = 0.597   <<< DIRECTION
+[Appendix F (Fig S9)] Shared noise vs SFgain (HVA) | partial, controlling for c_SDT difference | partial Spearman rho: -0.020 [-0.716, 0.709] (95% CI, two-tailed), p = 0.953  ->  -0.253 [-0.848, 0.509] (95% CI, two-tailed), p = 0.438
+[Appendix F (Fig S9)] Shared noise vs SFgain (VMA) | zero-order | Spearman rho: 0.443 [-0.144, 0.780] (95% CI, two-tailed), p = 0.138  ->  0.416 [-0.213, 0.802] (95% CI, two-tailed), p = 0.192
+[Appendix F (Fig S9)] Shared noise vs SFgain (VMA) | partial, controlling for c_SDT difference | partial Spearman rho: 0.370 [-0.500, 0.817] (95% CI, two-tailed), p = 0.257  ->  0.312 [-0.467, 0.811] (95% CI, two-tailed), p = 0.357
+[Appendix F (Fig S9)] Shared noise vs SFwidth (location) | zero-order | Pearson r (location-adjusted): 0.011 [-0.233, 0.258] (95% CI, two-tailed), p = 0.956  ->  -0.041 [-0.331, 0.242] (95% CI, two-tailed), p = 0.824   <<< DIRECTION
+[Appendix F (Fig S9)] Shared noise vs SFwidth (HVA) | zero-order | Spearman rho: -0.193 [-0.742, 0.505] (95% CI, two-tailed), p = 0.583  ->  -0.297 [-0.800, 0.438] (95% CI, two-tailed), p = 0.395
+[Appendix F (Fig S9)] Shared noise vs SFwidth (HVA) | partial, controlling for c_SDT difference | partial Spearman rho: -0.052 [-0.766, 0.631] (95% CI, two-tailed), p = 0.879  ->  -0.238 [-0.805, 0.507] (95% CI, two-tailed), p = 0.487
+[Appendix F (Fig S9)] Shared noise vs SFwidth (VMA) | zero-order | Spearman rho: -0.120 [-0.619, 0.486] (95% CI, two-tailed), p = 0.727  ->  -0.132 [-0.631, 0.551] (95% CI, two-tailed), p = 0.702
+[Appendix F (Fig S9)] Shared noise vs SFwidth (VMA) | partial, controlling for c_SDT difference | partial Spearman rho: -0.038 [-0.665, 0.701] (95% CI, two-tailed), p = 0.919  ->  -0.020 [-0.626, 0.619] (95% CI, two-tailed), p = 0.940
+[Appendix F (Fig S9)] ORI gain (x) vs Additive noise (location) | zero-order | Pearson r (location-adjusted): -0.699 [-0.859, -0.424] (95% CI, two-tailed), p = 0.001  ->  -0.768 [-0.881, -0.585] (95% CI, two-tailed), p = 0.001
+[Appendix F (Fig S9)] ORI gain (x) vs Additive noise (HVA) | zero-order | Spearman rho: -0.527 [-0.830, -0.108] (90% CI, one-tailed (min of L/R)), p = 0.046  ->  -0.520 [-0.799, -0.105] (90% CI, one-tailed (min of L/R)), p = 0.041
+[Appendix F (Fig S9)] ORI gain (x) vs Additive noise (HVA) | partial, controlling for c_SDT difference | partial Spearman rho: -0.565 [-0.862, -0.114] (90% CI, one-tailed (min of L/R)), p = 0.045  ->  -0.532 [-0.818, -0.093] (90% CI, one-tailed (min of L/R)), p = 0.048
+[Appendix F (Fig S9)] ORI gain (x) vs Additive noise (VMA) | zero-order | Spearman rho: -0.587 [-0.810, -0.209] (90% CI, one-tailed (min of L/R)), p = 0.022  ->  -0.528 [-0.778, -0.118] (90% CI, one-tailed (min of L/R)), p = 0.029
+[Appendix F (Fig S9)] ORI gain (x) vs Additive noise (VMA) | partial, controlling for c_SDT difference | partial Spearman rho: -0.309 [-0.691, 0.246] (90% CI, one-tailed (min of L/R)), p = 0.171  ->  -0.153 [-0.583, 0.350] (90% CI, one-tailed (min of L/R)), p = 0.317
+[Appendix F (Fig S9)] ORI gain (x) vs Shared noise (location) | zero-order | Pearson r (location-adjusted): -0.174 [-0.491, 0.220] (95% CI, two-tailed), p = 0.377  ->  -0.389 [-0.616, -0.101] (95% CI, two-tailed), p = 0.025   <<< SIGNIFICANCE: n.s. -> significant
+[Appendix F (Fig S9)] ORI gain (x) vs Shared noise (HVA) | zero-order | Spearman rho: -0.353 [-0.715, 0.197] (95% CI, two-tailed), p = 0.272  ->  -0.543 [-0.815, -0.071] (90% CI, one-tailed (min of L/R)), p = 0.040   <<< SIGNIFICANCE: n.s. -> significant; tail: two-tailed -> one-tailed (min of L/R)
+[Appendix F (Fig S9)] ORI gain (x) vs Shared noise (HVA) | partial, controlling for c_SDT difference | partial Spearman rho: -0.428 [-0.864, 0.238] (95% CI, two-tailed), p = 0.206  ->  -0.570 [-0.897, -0.131] (90% CI, one-tailed (min of L/R)), p = 0.041   <<< SIGNIFICANCE: n.s. -> significant; tail: two-tailed -> one-tailed (min of L/R)
+[Appendix F (Fig S9)] ORI gain (x) vs Shared noise (VMA) | zero-order | Spearman rho: -0.651 [-0.885, -0.222] (95% CI, two-tailed), p = 0.014  ->  -0.779 [-0.957, -0.513] (90% CI, one-tailed (min of L/R)), p = 0.002   <<< tail: two-tailed -> one-tailed (min of L/R)
+[Appendix F (Fig S9)] ORI gain (x) vs Shared noise (VMA) | partial, controlling for c_SDT difference | partial Spearman rho: -0.495 [-0.873, 0.149] (95% CI, two-tailed), p = 0.122  ->  -0.643 [-0.939, -0.302] (90% CI, one-tailed (min of L/R)), p = 0.007   <<< SIGNIFICANCE: n.s. -> significant; tail: two-tailed -> one-tailed (min of L/R)
+
+13 of 104 statistics changed significance; 13 changed direction (0 of them significant in either version).
+Reproduction of existing numbers by the original reruns: 228 of 230 match (eq12rescale_reproduction.csv).
+   mismatch: manuscript Fig 9C | Additive noise vs CS (location-level, HM, LVM, UVM) | p: reference 0.236, rerun 0.2318
+   mismatch: manuscript Fig 9C | Shared noise vs CS (location-level, HM, LVM, UVM) | p: reference 0.140, rerun 0.1389

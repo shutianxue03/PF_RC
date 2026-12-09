@@ -1,0 +1,452 @@
+WARNING: package sun.awt.X11 not in java.desktop
+WARNING: package sun.awt.X11 not in java.desktop
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychAlpha] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychAlphaBlending] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychBasic] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychBasic/Octave10OSXFiles64] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychBasic/Octave10OSXFilesARM64] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychBasic/Octave3LinuxFilesARM] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychBasic/Octave5LinuxFiles64] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychBasic/Octave5LinuxFiles64/Wayland] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychBasic/Octave8WindowsFiles64] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychBasic/PsychPlugins] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychBasic/PsychPlugins/ARM64] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychBasic/PsychPlugins/Intel64] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychCal] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychCalDemoData] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychColorimetric] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychColorimetric/PsychMunsell] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychColorimetricData] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychColorimetricData/PsychColorimetricMatFiles] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychColorimetricData/StockmanRiderNomogram] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychColorimetricData/StockmanRiderNomogram/srFunctions] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychContributed] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychContributed/ArmArch] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychContributed/AutoBrightness] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychContributed/Eduloggers] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychContributed/MacDisplaySettings] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychContributed/WinTab] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychContributed/x64] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychDemos] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychDemos/ARToolkitDemoData] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychDemos/ARToolkitDemoData/multi] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychDemos/AlphaImageDemo] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychDemos/ECVP2013] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychDemos/GPGPUDemos] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychDemos/MovieDemos] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychDemos/OpenEXRImages] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychDemos/OpenGL4MatlabDemos] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychDemos/OpenGL4MatlabDemos/GLSLDemoShaders] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychDemos/OpenGL4MatlabDemos/MorphDemo] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychDemos/PsychExampleExperiments] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychDemos/PsychExampleExperiments/OldNewRecognition] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychDemos/PsychExampleExperiments/OldNewRecognition/stims] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychDemos/PsychTutorials] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychDemos/SoundFiles] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychDocumentation] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychFiles] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychGLImageProcessing] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychGPGPU] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychGamma] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychHardware] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychHardware/BitsPlusToolbox] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychHardware/BitsPlusToolbox/BitsPlusDemos] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychHardware/BitsPlusToolbox/BitsPlusTests] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychHardware/ColorCal2] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychHardware/Daq] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychHardware/Daq/Utilities] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychHardware/DatapixxToolbox] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychHardware/DatapixxToolbox/DatapixxBasic] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychHardware/EyelinkToolbox] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychHardware/EyelinkToolbox/EyelinkBasic] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychHardware/EyelinkToolbox/EyelinkBasic/EyelinkBasicLegacy] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychHardware/EyelinkToolbox/EyelinkDemos] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychHardware/EyelinkToolbox/EyelinkDemos/SR-ResearchDemos] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychHardware/EyelinkToolbox/EyelinkDemos/SR-ResearchDemos/GazeContingent] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychHardware/EyelinkToolbox/EyelinkDemos/SR-ResearchDemos/GazeContingent/FixWindowBufferedSamples] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychHardware/EyelinkToolbox/EyelinkDemos/SR-ResearchDemos/GazeContingent/FixWindowFastSamples] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychHardware/EyelinkToolbox/EyelinkDemos/SR-ResearchDemos/GazeContingent/GCBufferedEvents] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychHardware/EyelinkToolbox/EyelinkDemos/SR-ResearchDemos/GazeContingent/GCBufferedEvents/BufferedEndSacEvents] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychHardware/EyelinkToolbox/EyelinkDemos/SR-ResearchDemos/GazeContingent/GCBufferedEvents/BufferedFixUpdateEvents] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychHardware/EyelinkToolbox/EyelinkDemos/SR-ResearchDemos/GazeContingent/GCFastSamples] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychHardware/EyelinkToolbox/EyelinkDemos/SR-ResearchDemos/MRI_BlockRecord] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychHardware/EyelinkToolbox/EyelinkDemos/SR-ResearchDemos/PursuitTarget] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychHardware/EyelinkToolbox/EyelinkDemos/SR-ResearchDemos/SimplePicture] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychHardware/EyelinkToolbox/EyelinkDemos/SR-ResearchDemos/SimpleVideo] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychHardware/EyelinkToolbox/EyelinkDemos/SR-ResearchDemos/StereoPicture] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychHardware/EyelinkToolbox/EyelinkOneLiners] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychHardware/EyelinkToolbox/EyelinkTests] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychHardware/FORP] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychHardware/LinuxDrivers] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychHardware/LinuxX11ExampleXorgConfs] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychHardware/PR650Toolbox] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychHardware/PR655Toolbox] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychHardware/PR670Toolbox] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychHardware/PR705Toolbox] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychHardware/PsychGamepad] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychHardware/PsychVRToolbox] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychHardware/iViewXToolbox] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychHardware/iViewXToolbox/cbase64] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychHardware/iViewXToolbox/iviewxtests] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychHardware/iViewXToolbox/tcp_udp_ip] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychHardware/iViewXToolbox/tcp_udp_ip/tcpip] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychInitialize] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychJava] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychObsolete] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychOneliners] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychOpenGL] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychOpenGL/ExampleCodeForC] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychOpenGL/MOGL] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychOpenGL/MOGL/core] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychOpenGL/MOGL/core/x64] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychOpenGL/MOGL/source] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychOpenGL/MOGL/source/GL] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychOpenGL/MOGL/source/headers] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychOpenGL/MOGL/wrap] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychOpenGL/PsychGLEyetracking] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychOpenGL/PsychGLSLShaders] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychOptics] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychPriority] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychProbability] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychRadiometric] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychRadiometric/Obsolete] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychRadiometric/PsychAnsiZ136MPE] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychRadiometric/PsychISO2007MPE] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychRects] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychSignal] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychSound] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychSound/MOAL] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychSound/MOAL/core] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychSound/MOAL/source] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychSound/MOAL/wrap] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychStairCase] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychTests] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychTests/TestConfigurations] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychTests/UnitTests] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/PsychVideoCapture] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/Psychometric] 
+[Warning: Name is nonexistent or not a directory:
+/Users/shutianxue/GitHubMacbook/YES-Lab/CarefulPsychophysics/Codes/Experiment/Psychtoolbox/Quest] 
+
+05-Dec-2026 10:01:57: === YK ===
+Starting parallel pool (parpool) using the 'Processes' profile ...
+Connected to parallel pool with 10 workers.
+  L1: c=0.359 | No Nmul: pFA=0.527 beta p(yes)=1.92 | d'pred=0.87 vs obs=0.96 | E-corr abs=0.981 prs=0.997 | scale ratio=1.01
+  L2: c=0.455 | No Nmul: pFA=0.545 beta p(yes)=1.71 | d'pred=0.65 vs obs=1.14 | E-corr abs=0.984 prs=0.998 | scale ratio=0.99
+  L3: c=0.594 | No Nmul: pFA=0.502 beta p(yes)=1.60 | d'pred=0.67 vs obs=0.99 | E-corr abs=0.988 prs=0.998 | scale ratio=1.00
+  L4: c=0.446 | No Nmul: pFA=0.621 beta p(yes)=1.79 | d'pred=0.86 vs obs=1.31 | E-corr abs=0.989 prs=0.997 | scale ratio=1.00
+  L5: c=0.500 | No Nmul: pFA=0.642 beta p(yes)=1.74 | d'pred=0.74 vs obs=1.29 | E-corr abs=0.990 prs=0.998 | scale ratio=1.00
+
+05-Dec-2026 10:02:56: === SP ===
+  L1: c=0.326 | No Nmul: pFA=0.394 beta p(yes)=1.93 | d'pred=0.72 vs obs=1.04 | E-corr abs=0.995 prs=0.997 | scale ratio=1.00
+  L2: c=0.443 | No Nmul: pFA=0.400 beta p(yes)=1.74 | d'pred=0.68 vs obs=0.93 | E-corr abs=0.995 prs=0.998 | scale ratio=1.00
+  L3: c=0.475 | No Nmul: pFA=0.401 beta p(yes)=1.82 | d'pred=0.87 vs obs=1.22 | E-corr abs=0.990 prs=0.998 | scale ratio=1.00
+  L4: c=0.401 | No Nmul: pFA=0.343 beta p(yes)=1.84 | d'pred=0.67 vs obs=1.16 | E-corr abs=0.985 prs=0.998 | scale ratio=1.00
+  L5: c=0.415 | No Nmul: pFA=0.464 beta p(yes)=1.80 | d'pred=0.76 vs obs=1.17 | E-corr abs=0.990 prs=0.997 | scale ratio=1.00
+
+05-Dec-2026 10:03:36: === SX ===
+  L1: c=0.299 | No Nmul: pFA=0.499 beta p(yes)=1.98 | d'pred=0.81 vs obs=1.23 | E-corr abs=0.968 prs=0.986 | scale ratio=1.00
+  L2: c=0.335 | No Nmul: pFA=0.593 beta p(yes)=1.81 | d'pred=0.59 vs obs=1.18 | E-corr abs=0.977 prs=0.996 | scale ratio=1.01
+  L3: c=0.349 | No Nmul: pFA=0.426 beta p(yes)=1.90 | d'pred=0.77 vs obs=1.13 | E-corr abs=0.977 prs=0.995 | scale ratio=1.01
+  L4: c=0.339 | No Nmul: pFA=0.538 beta p(yes)=1.86 | d'pred=0.74 vs obs=1.26 | E-corr abs=0.978 prs=0.993 | scale ratio=1.00
+  L5: c=0.335 | No Nmul: pFA=0.531 beta p(yes)=1.85 | d'pred=0.63 vs obs=1.23 | E-corr abs=0.989 prs=0.992 | scale ratio=1.00
+
+05-Dec-2026 10:04:14: === LS ===
+  L1: c=0.374 | No Nmul: pFA=0.415 beta p(yes)=1.98 | d'pred=1.00 vs obs=1.19 | E-corr abs=0.964 prs=0.993 | scale ratio=1.00
+  L2: c=0.475 | No Nmul: pFA=0.470 beta p(yes)=1.86 | d'pred=0.99 vs obs=1.25 | E-corr abs=0.983 prs=0.997 | scale ratio=1.00
+  L3: c=0.496 | No Nmul: pFA=0.297 beta p(yes)=1.96 | d'pred=1.19 vs obs=1.49 | E-corr abs=0.986 prs=0.997 | scale ratio=1.00
+  L4: c=0.434 | No Nmul: pFA=0.522 beta p(yes)=1.76 | d'pred=0.66 vs obs=1.16 | E-corr abs=0.980 prs=0.996 | scale ratio=1.01
+  L5: c=0.394 | No Nmul: pFA=0.471 beta p(yes)=NaN | d'pred=0.26 vs obs=1.38 | E-corr abs=0.976 prs=0.996 | scale ratio=1.00
+
+05-Dec-2026 10:05:02: === RE ===
+  L1: c=0.350 | No Nmul: pFA=0.335 beta p(yes)=2.07 | d'pred=1.24 vs obs=1.38 | E-corr abs=0.943 prs=0.988 | scale ratio=1.00
+  L2: c=0.409 | No Nmul: pFA=0.401 beta p(yes)=1.86 | d'pred=0.71 vs obs=1.47 | E-corr abs=0.979 prs=0.995 | scale ratio=1.00
+  L3: c=0.396 | No Nmul: pFA=0.334 beta p(yes)=1.87 | d'pred=0.65 vs obs=1.36 | E-corr abs=0.975 prs=0.995 | scale ratio=0.99
+  L4: c=0.415 | No Nmul: pFA=0.379 beta p(yes)=1.84 | d'pred=0.88 vs obs=1.31 | E-corr abs=0.975 prs=0.993 | scale ratio=1.00
+  L5: c=0.380 | No Nmul: pFA=0.370 beta p(yes)=1.99 | d'pred=1.09 vs obs=1.37 | E-corr abs=0.977 prs=0.994 | scale ratio=1.00
+
+05-Dec-2026 10:05:48: === MD ===
+  L1: c=0.322 | No Nmul: pFA=0.421 beta p(yes)=1.93 | d'pred=0.76 vs obs=0.90 | E-corr abs=0.990 prs=0.997 | scale ratio=1.00
+  L2: c=0.358 | No Nmul: pFA=0.495 beta p(yes)=1.65 | d'pred=0.47 vs obs=0.77 | E-corr abs=0.979 prs=0.996 | scale ratio=1.00
+  L3: c=0.388 | No Nmul: pFA=0.414 beta p(yes)=1.72 | d'pred=0.62 vs obs=0.97 | E-corr abs=0.988 prs=0.998 | scale ratio=1.01
+  L4: c=0.357 | No Nmul: pFA=0.541 beta p(yes)=1.62 | d'pred=0.30 vs obs=0.86 | E-corr abs=0.991 prs=0.997 | scale ratio=1.01
+  L5: c=0.366 | No Nmul: pFA=0.514 beta p(yes)=1.48 | d'pred=0.35 vs obs=0.95 | E-corr abs=0.989 prs=0.997 | scale ratio=1.00
+
+05-Dec-2026 10:06:42: === HL ===
+  L1: c=0.352 | No Nmul: pFA=0.394 beta p(yes)=1.94 | d'pred=0.81 vs obs=1.07 | E-corr abs=0.991 prs=0.997 | scale ratio=1.00
+  L2: c=0.449 | No Nmul: pFA=0.440 beta p(yes)=1.68 | d'pred=0.63 vs obs=0.98 | E-corr abs=0.987 prs=0.997 | scale ratio=1.01
+  L3: c=0.477 | No Nmul: pFA=0.401 beta p(yes)=1.85 | d'pred=0.98 vs obs=1.29 | E-corr abs=0.992 prs=0.998 | scale ratio=0.99
+  L4: c=0.460 | No Nmul: pFA=0.494 beta p(yes)=1.67 | d'pred=0.57 vs obs=0.88 | E-corr abs=0.986 prs=0.998 | scale ratio=1.00
+  L5: c=0.468 | No Nmul: pFA=0.446 beta p(yes)=1.71 | d'pred=0.79 vs obs=1.04 | E-corr abs=0.986 prs=0.999 | scale ratio=1.00
+
+05-Dec-2026 10:07:40: === FH ===
+  L1: c=0.299 | No Nmul: pFA=0.439 beta p(yes)=1.97 | d'pred=0.78 vs obs=1.02 | E-corr abs=0.962 prs=0.990 | scale ratio=1.00
+  L2: c=0.334 | No Nmul: pFA=0.478 beta p(yes)=1.79 | d'pred=0.55 vs obs=1.09 | E-corr abs=0.985 prs=0.996 | scale ratio=1.00
+  L3: c=0.432 | No Nmul: pFA=0.521 beta p(yes)=1.62 | d'pred=0.45 vs obs=0.95 | E-corr abs=0.974 prs=0.996 | scale ratio=1.01
+  L4: c=0.340 | No Nmul: pFA=0.489 beta p(yes)=1.79 | d'pred=0.65 vs obs=0.82 | E-corr abs=0.980 prs=0.993 | scale ratio=0.99
+  L5: c=0.397 | No Nmul: pFA=0.354 beta p(yes)=1.75 | d'pred=0.64 vs obs=0.84 | E-corr abs=0.972 prs=0.997 | scale ratio=1.01
+
+05-Dec-2026 10:08:29: === HA ===
+  L1: c=0.380 | No Nmul: pFA=0.262 beta p(yes)=1.88 | d'pred=0.70 vs obs=0.89 | E-corr abs=0.987 prs=0.997 | scale ratio=1.00
+  L2: c=0.408 | No Nmul: pFA=0.390 beta p(yes)=1.68 | d'pred=0.43 vs obs=1.03 | E-corr abs=0.990 prs=0.997 | scale ratio=1.00
+  L3: c=0.446 | No Nmul: pFA=0.418 beta p(yes)=1.70 | d'pred=0.60 vs obs=1.22 | E-corr abs=0.991 prs=0.998 | scale ratio=1.00
+  L4: c=0.412 | No Nmul: pFA=0.390 beta p(yes)=1.70 | d'pred=0.56 vs obs=0.86 | E-corr abs=0.992 prs=0.997 | scale ratio=1.00
+  L5: c=0.437 | No Nmul: pFA=0.360 beta p(yes)=1.70 | d'pred=0.53 vs obs=0.92 | E-corr abs=0.989 prs=0.998 | scale ratio=1.00
+
+05-Dec-2026 10:09:15: === DT ===
+  L1: c=0.300 | No Nmul: pFA=0.374 beta p(yes)=2.00 | d'pred=0.80 vs obs=1.00 | E-corr abs=0.952 prs=0.984 | scale ratio=1.00
+  L2: c=0.309 | No Nmul: pFA=0.383 beta p(yes)=1.80 | d'pred=0.48 vs obs=0.99 | E-corr abs=0.976 prs=0.991 | scale ratio=1.00
+  L3: c=0.354 | No Nmul: pFA=0.356 beta p(yes)=1.84 | d'pred=0.60 vs obs=1.07 | E-corr abs=0.971 prs=0.994 | scale ratio=0.99
+  L4: c=0.313 | No Nmul: pFA=0.486 beta p(yes)=1.74 | d'pred=0.46 vs obs=1.05 | E-corr abs=0.967 prs=0.986 | scale ratio=1.00
+  L5: c=0.350 | No Nmul: pFA=0.489 beta p(yes)=1.90 | d'pred=0.81 vs obs=1.14 | E-corr abs=0.966 prs=0.991 | scale ratio=1.00
+
+05-Dec-2026 10:10:00: === DU ===
+  L1: c=0.331 | No Nmul: pFA=0.384 beta p(yes)=2.01 | d'pred=0.96 vs obs=1.14 | E-corr abs=0.960 prs=0.991 | scale ratio=1.01
+  L2: c=0.375 | No Nmul: pFA=0.509 beta p(yes)=NaN | d'pred=0.05 vs obs=1.00 | E-corr abs=0.980 prs=0.995 | scale ratio=1.01
+  L3: c=0.411 | No Nmul: pFA=0.426 beta p(yes)=1.76 | d'pred=0.35 vs obs=0.92 | E-corr abs=0.973 prs=0.996 | scale ratio=1.01
+  L4: c=0.401 | No Nmul: pFA=0.497 beta p(yes)=1.87 | d'pred=0.91 vs obs=1.28 | E-corr abs=0.977 prs=0.996 | scale ratio=0.99
+  L5: c=0.386 | No Nmul: pFA=0.479 beta p(yes)=1.82 | d'pred=0.59 vs obs=1.29 | E-corr abs=0.979 prs=0.995 | scale ratio=1.01
+
+05-Dec-2026 10:10:46: === SR ===
+  L1: c=0.354 | No Nmul: pFA=0.364 beta p(yes)=1.94 | d'pred=0.83 vs obs=1.08 | E-corr abs=0.938 prs=0.986 | scale ratio=1.00
+  L2: c=0.414 | No Nmul: pFA=0.481 beta p(yes)=1.68 | d'pred=0.56 vs obs=1.06 | E-corr abs=0.962 prs=0.994 | scale ratio=0.99
+  L3: c=0.480 | No Nmul: pFA=0.384 beta p(yes)=NaN | d'pred=0.57 vs obs=1.10 | E-corr abs=0.964 prs=0.996 | scale ratio=1.00
+  L4: c=0.417 | No Nmul: pFA=0.359 beta p(yes)=1.78 | d'pred=0.71 vs obs=1.05 | E-corr abs=0.960 prs=0.991 | scale ratio=1.00
+  L5: c=0.435 | No Nmul: pFA=0.412 beta p(yes)=1.78 | d'pred=0.64 vs obs=1.11 | E-corr abs=0.959 prs=0.994 | scale ratio=1.00
+
+05-Dec-2026 10:11:32: done.
+PLoS reviewer simulation: predicted psychometric slopes (n = 12 observers, L2-L5)
+Contrast grid: 20 levels, 0.050-1.000 (Michelson); 2000 trials/level; 100 iterations per observer x location
+Primary slope: Weibull beta of p(yes) vs contrast; guess rate fixed at the predicted false-alarm rate
+  (per observer x location x iteration x variant), lapse = 0. No 2AFC/2IFC slope is computed.
+Observer x location value = median over iterations; group values = mean (SD) across observers.
+
+=== No Nmul model, fitted template (shown in Figures/PLoS_Fig_PFslopes.png) ===
+       | with external noise      | no external noise        | beta p(yes): with - without (paired)
+Loc    |         pFA  beta p(yes) |         pFA  beta p(yes) |
+All    | 0.451 (0.059)  1.77 (0.07) | 0.150 (0.107)  1.71 (0.17) | +0.06, t(11) =   1.26, p = 0.233
+LHM    | 0.465 (0.066)  1.74 (0.08) | 0.155 (0.159)  1.68 (0.26) | +0.07, t(11) =   0.97, p = 0.351
+UVM    | 0.407 (0.063)  1.77 (0.12) | 0.161 (0.133)  1.68 (0.35) | +0.10, t(11) =   1.15, p = 0.276
+RHM    | 0.471 (0.085)  1.77 (0.08) | 0.112 (0.071)  1.79 (0.33) | -0.02, t(11) =  -0.21, p = 0.838
+LVM    | 0.461 (0.082)  1.76 (0.13) | 0.170 (0.118)  1.63 (0.19) | +0.14, t(11) =   2.18, p = 0.0519
+(All = per-iteration mean over L2-L5, then median over iterations.)
+Fits with threshold bracketed by the grid: with ext. noise 96%, no ext. noise 98%
+Location effect on beta p(yes), with external noise (one-way ANOVA over locations, observers as replicates): F = 0.21, p = 0.889
+Location effect on beta p(yes), no external noise (one-way ANOVA over locations, observers as replicates): F = 0.69, p = 0.562
+
+=== All variants: beta p(yes) (mean (SD) across observers, averaged over L2-L5) ===
+Variant                                                             pFA   beta p(yes)  k (d')  fit ok
+Full model | fitted template | with ext. noise                    0.453   1.63 (0.05)    1.29     96%
+No Nmul | fitted template | with ext. noise                       0.451   1.77 (0.07)    1.38     96%
+No Nadd | fitted template | with ext. noise                       0.465   1.31 (0.07)    1.06     93%
+No Nshared | fitted template | with ext. noise                    0.448   1.58 (0.04)    1.25     96%
+Nmul only | fitted template | with ext. noise                     0.507   1.15 (0.10)    0.86     72%
+Nadd only | fitted template | with ext. noise                     0.445   1.80 (0.08)    1.39     97%
+Nshared only | fitted template | with ext. noise                  0.457   1.72 (0.07)    1.36     96%
+No internal noise | fitted template | with ext. noise             0.370   2.16 (0.07)    1.53     99%
+Full model | fitted template | no ext. noise                      0.128   1.64 (0.22)    0.95     97%
+No Nmul | fitted template | no ext. noise                         0.150   1.71 (0.17)    1.00     98%
+No Nadd | fitted template | no ext. noise                         0.082   1.48 (0.42)    0.82     97%
+No Nshared | fitted template | no ext. noise                      0.096   1.74 (0.30)    0.94     98%
+Nmul only | fitted template | no ext. noise                    no slope
+Nadd only | fitted template | no ext. noise                       0.128   1.81 (0.22)    1.00     98%
+Nshared only | fitted template | no ext. noise                    0.181   1.59 (0.13)    1.00     98%
+No internal noise | fitted template | no ext. noise            no slope
+Full model | ideal template | with ext. noise                     0.390   1.69 (0.09)    1.26     97%
+No Nmul | ideal template | with ext. noise                        0.396   1.86 (0.08)    1.39    100%
+No Nadd | ideal template | with ext. noise                        0.384   1.36 (0.15)    1.00     85%
+No Nshared | ideal template | with ext. noise                     0.377   1.65 (0.10)    1.21     95%
+Nmul only | ideal template | with ext. noise                      0.406   1.28 (0.23)    0.86     66%
+Nadd only | ideal template | with ext. noise                      0.387   1.90 (0.09)    1.40    100%
+Nshared only | ideal template | with ext. noise                   0.410   1.80 (0.07)    1.37    100%
+No internal noise | ideal template | with ext. noise              0.268   2.72 (0.45)    1.38     92%
+Full model | ideal template | no ext. noise                       0.128   1.62 (0.24)    0.94    100%
+No Nmul | ideal template | no ext. noise                          0.150   1.73 (0.17)    1.00    100%
+No Nadd | ideal template | no ext. noise                          0.082   1.41 (0.43)    0.79     98%
+No Nshared | ideal template | no ext. noise                       0.096   1.70 (0.31)    0.93     99%
+Nmul only | ideal template | no ext. noise                     no slope
+Nadd only | ideal template | no ext. noise                        0.128   1.83 (0.22)    1.00    100%
+Nshared only | ideal template | no ext. noise                     0.181   1.62 (0.13)    1.00    100%
+No internal noise | ideal template | no ext. noise             no slope
+
+Effect of external noise on beta p(yes) (with - without), paired across observers:
+  Fitted template  Full model        : -0.01, t(11) =  -0.12, p = 0.907
+  Fitted template  No Nmul           : +0.06, t(11) =   1.26, p = 0.233
+  Fitted template  No Nadd           : -0.17, t(11) =  -1.54, p = 0.152
+  Fitted template  No Nshared        : -0.16, t(11) =  -1.78, p = 0.103
+  Fitted template  Nadd only         : -0.01, t(11) =  -0.13, p = 0.899
+  Fitted template  Nshared only      : +0.13, t(11) =   3.38, p = 0.00609
+  Ideal template   Full model        : +0.07, t(11) =   1.56, p = 0.147
+  Ideal template   No Nmul           : +0.13, t(11) =   4.42, p = 0.00103
+  Ideal template   No Nadd           : -0.05, t(11) =  -0.62, p = 0.547
+  Ideal template   No Nshared        : -0.05, t(11) =  -0.83, p = 0.424
+  Ideal template   Nadd only         : +0.07, t(11) =   1.77, p = 0.104
+  Ideal template   Nshared only      : +0.18, t(11) =   8.44, p = 3.93e-06
+
+Effect of template on beta p(yes) (ideal - fitted), paired across observers:
+  with external noise  Full model        : +0.06, t(11) =   2.09, p = 0.0602
+  with external noise  No Nmul           : +0.09, t(11) =   4.12, p = 0.00171
+  with external noise  No Nadd           : +0.05, t(11) =   1.56, p = 0.148
+  with external noise  No Nshared        : +0.06, t(11) =   1.96, p = 0.0759
+  with external noise  Nmul only         : +0.13, t(11) =   1.77, p = 0.104
+  with external noise  Nadd only         : +0.10, t(11) =   4.37, p = 0.00111
+  with external noise  Nshared only      : +0.08, t(11) =   4.49, p = 0.000923
+  with external noise  No internal noise : +0.56, t(11) =   4.10, p = 0.00176
+  no external noise    Full model        : -0.01, t(11) =  -2.24, p = 0.0465
+  no external noise    No Nmul           : +0.02, t(11) =   6.10, p = 7.74e-05
+  no external noise    No Nadd           : -0.07, t(11) =  -8.74, p = 2.78e-06
+  no external noise    No Nshared        : -0.04, t(11) =  -4.78, p = 0.000575
+  no external noise    Nadd only         : +0.02, t(11) =   5.93, p = 9.86e-05
+  no external noise    Nshared only      : +0.03, t(11) =   7.39, p = 1.38e-05
+
+=== Comparison with literature values (p(yes) beta; the published values are 2AFC/2IFC slopes) ===
+Baker & Meese (2012), 18 studies, geometric mean: without noise 3.03, with noise 2.02
+No Nmul, fitted template, with external noise: beta p(yes) = 1.77 (0.07)
+  vs 1.3: t(11) = 21.74, p = 2.18e-10
+  vs 2.0: t(11) = -10.85, p = 3.26e-07
+  vs 3.0: t(11) = -57.40, p = 5.54e-15
+  vs 4.0: t(11) = -103.96, p = 8.15e-18
+No Nmul, fitted template, no external noise: beta p(yes) = 1.71 (0.17)
+  vs 1.3: t(11) = 8.12, p = 5.68e-06
+  vs 2.0: t(11) = -5.86, p = 0.000109
+  vs 3.0: t(11) = -25.83, p = 3.38e-11
+  vs 4.0: t(11) = -45.81, p = 6.56e-14
+
+Validation (observer x location, n = 48):
+  Channel-energy profile corr. sim vs real, signal absent: median 0.980 (min 0.959)
+  Signal-increment profile corr. sim vs real:            median 0.996 (min 0.986)
+  Mean energy ratio sim/real, absent: median 1.025; signal increment: median 1.124
+  SD(template . real energy) / saved DV_scaleFactor: median 1.000
+  d' at the observer's contrast (full model): predicted 0.64 +/- 0.21 vs observed 1.11 +/- 0.18 (r = 0.56)
+  Max fraction of clipped pixels on the grid: 0.066 (at c = 1.00)
+Figures and stats written to /Users/shutianxue/GitHubMacbook/PF_RC/PLoS_slope/Figures and /Users/shutianxue/GitHubMacbook/PF_RC/PLoS_slope/Outputs
+Wrote /Users/shutianxue/GitHubMacbook/PF_RC/PLoS_slope/Figures/PLoS_Fig_BM2012_Fig3overlay.png
+Wrote /Users/shutianxue/GitHubMacbook/PF_RC/PLoS_slope/Figures/PLoS_Fig_combined.png
+Parallel pool using the 'Processes' profile is shutting down.

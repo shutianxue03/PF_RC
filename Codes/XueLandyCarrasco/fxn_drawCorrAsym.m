@@ -1,7 +1,7 @@
 function fxn_drawCorrAsym( ...
     X_allIter_allSubj, Y_allIter_allSubj, colors, flag_UseRUseRho, flag_CIrange, x_ticks, y_ticks, ...
     x_ticklabels, y_ticklabels, flag_plotIdvdCI, flag_plotUnikSymbol, ...
-    str_title, markers_allSubj, flag_plotPurpose)
+    str_title, markers_allSubj, flag_plotPurpose, nPerm_in)
 
 % =========================================================================
 % fxn_drawCorrAsym (REVISED)
@@ -40,6 +40,7 @@ end
 
 CI68 = 0.68;     % per-point CI bars in plot (from iterations)
 nPerm = 1e4;
+if exist('nPerm_in', 'var') && ~isempty(nPerm_in), nPerm = nPerm_in; end   % optional last input (PLoS checks use 1e3)
 nBoot = 1e4;
 seedPerm = 1;
 seedBoot = 2;
@@ -337,7 +338,7 @@ switch flag_UseRUseRho
 end
 
 xabs = gca;
-text(xabs, 0.05, 0.02, str_print, ...
+hText = text(xabs, 0.05, 0.02, str_print, ...
     'Units', 'normalized', ...
     'HorizontalAlignment', 'left', ...
     'VerticalAlignment', 'bottom', ...
@@ -347,6 +348,22 @@ text(xabs, 0.05, 0.02, str_print, ...
     'Color', 'k', ...
     'Interpreter', 'latex', ...
     'Clipping', 'off');
+
+% The stats box has a white background, so it must not sit on top of data:
+% store what to keep clear and let fxn_placeStatsText pick a free corner.
+% Callers that resize the axes afterwards should call fxn_placeStatsText(fig)
+% again before exporting (saveAndCloseFigure in SX_analysis5_NOM_trialWise.m does).
+ptsBar = zeros(0, 2);
+if flag_plotIdvdCI == 1
+    nSamp = 15; tt = linspace(0, 1, nSamp)';
+    for iS = 1:numel(X_med)
+        xs = X_med(iS) - X_sem_neg68(iS) + tt * (X_sem_neg68(iS) + X_sem_pos68(iS));
+        ys = Y_med(iS) - Y_sem_neg68(iS) + tt * (Y_sem_neg68(iS) + Y_sem_pos68(iS));
+        ptsBar = [ptsBar; xs, repmat(Y_med(iS), nSamp, 1); repmat(X_med(iS), nSamp, 1), ys]; %#ok<AGROW>
+    end
+end
+set(hText, 'Tag', 'statsCorrAsym', 'UserData', struct('mk', [X_med(:), Y_med(:); groupAveX_med, groupAveY_med], 'bar', ptsBar));
+fxn_placeStatsText(xabs);
 
 end
 
