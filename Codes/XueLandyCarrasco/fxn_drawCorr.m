@@ -136,44 +136,15 @@ for iCond = 1:nCond
     rho_obs_allCond(iCond) = safeCorr(X_obs(:,iCond), Y_obs(:,iCond), 'Spearman');
 end
 
-%% ---------------- [NHST] Permutation tests (ONE parfor) ----------------
-r_demean_perm = nan(nPerm,1);
-rho_demean_perm = nan(nPerm,1);
-
-r_partial_pc_perm = nan(nPerm,1);
-rho_partial_pc_perm = nan(nPerm,1);
-
-r_perm_allCond = nan(nPerm,nCond);
-rho_perm_allCond = nan(nPerm,nCond);
-
-% Pregenerate subj indices
-rng(seedPerm, 'twister');
-indRand_allPerm = zeros(nPerm, nSubj, 'uint16');
-for iPerm = 1:nPerm   % not parfor: workers ignore rng(seedPerm), so p would change between runs (as fxn_drawBars / fxn_drawCorrAsym)
-    indRand_allPerm(iPerm, :) = uint16(randperm(nSubj));
-end
-
-% timePermStart = tic;
-parfor iPerm = 1:nPerm
-    indRandPerm = double(indRand_allPerm(iPerm, :));
-    Yrand = Y_obs(indRandPerm,:);
-
-    % (A) demean + corr null
-    YrandRes = Yrand - mean(Yrand, 1, 'omitnan');
-    r_demean_perm(iPerm) = safeCorr(X_res(:), YrandRes(:), 'Pearson');
-    rho_demean_perm(iPerm) = safeCorr(X_res(:), YrandRes(:), 'Spearman');
-
-    % (B) partialcorr + dummies null
-    YrandVec = Yrand(:);
-    r_partial_pc_perm(iPerm) = partialcorr(xvec, YrandVec, D_loc, 'type', 'Pearson', 'rows', 'complete');
-    rho_partial_pc_perm(iPerm) = partialcorr(xvec, YrandVec, D_loc, 'type', 'Spearman', 'rows', 'complete');
-
-    % (C) per-location null
-    for iCond = 1:nCond
-        r_perm_allCond(iPerm,iCond) = safeCorr(X_obs(:,iCond), Yrand(:,iCond), 'Pearson');
-        rho_perm_allCond(iPerm,iCond) = safeCorr(X_obs(:,iCond), Yrand(:,iCond), 'Spearman');
-    end
-end % iPerm
+%% ---------------- [NHST] Permutation tests (ONE parfor), saved/loaded by fxn_statsCache ----------------
+P = fxn_statsCache('fxn_drawCorr_perm_v1', {X_obs, Y_obs, nPerm, seedPerm}, ...
+    @() local_permNull(X_obs, Y_obs, X_res, xvec, D_loc, nPerm, seedPerm, nSubj, nCond));
+r_demean_perm = P.r_demean_perm;
+rho_demean_perm = P.rho_demean_perm;
+r_partial_pc_perm = P.r_partial_pc_perm;
+rho_partial_pc_perm = P.rho_partial_pc_perm;
+r_perm_allCond = P.r_perm_allCond;
+rho_perm_allCond = P.rho_perm_allCond;
 
 pperm_r_demean = fxn_perm_pval(r_demean_perm, r_demean_obs, 'both');
 pperm_rho_demean = fxn_perm_pval(rho_demean_perm, rho_demean_obs, 'both');
@@ -222,94 +193,31 @@ for iCond = 1:nCond
     [~, yfit_allCond(iCond,:)] = local_linfit_yhat(X_obs(:,iCond), Y_obs(:,iCond), x_perCond(iCond,:));
 end
 
-%% ---------------- Bootstrapping ----------------
-r_demean_allBoot = nan(nBoot,1);
-rho_demean_allBoot = nan(nBoot,1);
-
-r_partial_pc_allBoot = nan(nBoot,1);
-rho_partial_pc_allBoot = nan(nBoot,1);
-
-r_boot_allCond = nan(nBoot,nCond);
-rho_boot_allCond = nan(nBoot,nCond);
-
-yfit_global_allBoot = nan(nBoot, nSamplesLine);
-yfit_boot_allCond = nan(nBoot, nSamplesLine, nCond);
-
-% Pregenerate subj indices
-rng(seedBoot, 'twister');
-indRand_allBoot = randi(nSubj, [nBoot, nSubj], 'uint16');
-
-% timeBootStart = tic;
-parfor iBoot = 1:nBoot
-    indRandBoot = double(indRand_allBoot(iBoot, :));
-
-    Xrand = X_obs(indRandBoot, :);
-    Yrand = Y_obs(indRandBoot, :);
-
-    % (A) partial demean + corr
-    XrandRes = Xrand - mean(Xrand, 1, 'omitnan');
-    YrandRes = Yrand - mean(Yrand, 1, 'omitnan');
-    r_demean_allBoot(iBoot) = safeCorr(XrandRes(:), YrandRes(:), 'Pearson');
-    rho_demean_allBoot(iBoot) = safeCorr(XrandRes(:), YrandRes(:), 'Spearman');
-
-    % (B) partialcorr + dummies (reuse categorical-control blocks)
-    XrandVec = Xrand(:);
-    YrandVec = Yrand(:);
-
-    rows = rowIx_perSubj(indRandBoot, :);
-    rows = rows(:);
-    Db = D_loc(rows, :);
-
-    r_partial_pc_allBoot(iBoot) = partialcorr(XrandVec, YrandVec, Db, 'type', 'Pearson', 'rows', 'complete');
-    rho_partial_pc_allBoot(iBoot) = partialcorr(XrandVec, YrandVec, Db, 'type', 'Spearman', 'rows', 'complete');
-
-    % (C) per-location corr
-    for iCond = 1:nCond
-        r_boot_allCond(iBoot,iCond) = safeCorr(Xrand(:,iCond), Yrand(:,iCond), 'Pearson');
-        rho_boot_allCond(iBoot,iCond) = safeCorr(Xrand(:,iCond), Yrand(:,iCond), 'Spearman');
-    end % iCond
-
-    % (D) regression fits
-    [~, yhatG] = local_linfit_yhat(XrandVec, YrandVec, x_global);
-    yfit_global_allBoot(iBoot,:) = yhatG;
-    for iCond = 1:nCond
-        if any(isnan(x_perCond(iCond,:))), continue; end
-        [~, yfit_boot_allCond(iBoot,:,iCond)] = local_linfit_yhat(Xrand(:,iCond), Yrand(:,iCond), x_perCond(iCond,:));
-    end % iCond
-
-end % iBoot
-% timeBootEnd = toc(timeBootStart);
-% fprintf('Bootstrapping completed in %.1f seconds (%.2f min).\n', timeBootEnd, timeBootEnd/60);
-
-%% ---------------- Bootstrap CIs (corr) ----------------
-[r_demean_med, r_demean_lb, r_demean_ub] = getCI(r_demean_allBoot, 1, 1, CI95);
-[rho_demean_med, rho_demean_lb, rho_demean_ub] = getCI(rho_demean_allBoot, 1, 1, CI95);
-
-[r_partial_pc_med, r_partial_pc_lb, r_partial_pc_ub] = getCI(r_partial_pc_allBoot, 1, 1, CI95);
-[rho_partial_pc_med, rho_partial_pc_lb, rho_partial_pc_ub] = getCI(rho_partial_pc_allBoot, 1, 1, CI95);
-
-r_allCond_lb = nan(nCond,1);
-r_allCond_ub = nan(nCond,1);
-rho_allCond_lb = nan(nCond,1);
-rho_allCond_ub = nan(nCond,1);
-
-for iCond = 1:nCond
-    [r_allCond_med, r_allCond_lb(iCond), r_allCond_ub(iCond)] = getCI(r_boot_allCond(:,iCond), 1, 1, CI95);
-    [rho_allCond_med, rho_allCond_lb(iCond), rho_allCond_ub(iCond)] = getCI(rho_boot_allCond(:,iCond), 1, 1, CI95);
-end
-
-%% ---------------- Bootstrap CIs (regression bands, 68% CI) ----------------
-% Global fits
-[~, yfit_global_lb, yfit_global_ub] = getCI(yfit_global_allBoot, 1, 1, CI68);
-
-% Per-condition fits
-yfit_lb_allLoc = nan(nCond, nSamplesLine);
-yfit_ub_allLoc = nan(nCond, nSamplesLine);
-for iCond = 1:nCond
-    tmp = squeeze(yfit_boot_allCond(:,:,iCond)); % [nBoot x nSamplesLine]
-    if all(isnan(tmp), 'all'), continue; end
-    [~, yfit_lb_allLoc(iCond,:), yfit_ub_allLoc(iCond,:)] = getCI(tmp, 1, 1, CI68);
-end
+%% ---------------- Bootstrapping + CIs, saved/loaded by fxn_statsCache ----------------
+B = fxn_statsCache('fxn_drawCorr_boot_v1', {X_obs, Y_obs, nBoot, seedBoot, nSamplesLine, CI95, CI68}, ...
+    @() local_bootCIs(X_obs, Y_obs, D_loc, rowIx_perSubj, x_global, x_perCond, nBoot, seedBoot, nSubj, nCond, nSamplesLine, CI95, CI68));
+r_demean_med = B.r_demean_med;
+r_demean_lb = B.r_demean_lb;
+r_demean_ub = B.r_demean_ub;
+rho_demean_med = B.rho_demean_med;
+rho_demean_lb = B.rho_demean_lb;
+rho_demean_ub = B.rho_demean_ub;
+r_partial_pc_med = B.r_partial_pc_med;
+r_partial_pc_lb = B.r_partial_pc_lb;
+r_partial_pc_ub = B.r_partial_pc_ub;
+rho_partial_pc_med = B.rho_partial_pc_med;
+rho_partial_pc_lb = B.rho_partial_pc_lb;
+rho_partial_pc_ub = B.rho_partial_pc_ub;
+r_allCond_med = B.r_allCond_med;
+r_allCond_lb = B.r_allCond_lb;
+r_allCond_ub = B.r_allCond_ub;
+rho_allCond_med = B.rho_allCond_med;
+rho_allCond_lb = B.rho_allCond_lb;
+rho_allCond_ub = B.rho_allCond_ub;
+yfit_global_lb = B.yfit_global_lb;
+yfit_global_ub = B.yfit_global_ub;
+yfit_lb_allLoc = B.yfit_lb_allLoc;
+yfit_ub_allLoc = B.yfit_ub_allLoc;
 
 %% ---------------- PLOT: scatter of medians ----------------
 figure('Position', fig_pos);
@@ -518,4 +426,168 @@ if minAbsVal < thresh
 else
     expOut = 0;
 end
+end
+
+%% Helper: permutation null distributions (moved unchanged from the main body)
+function P = local_permNull(X_obs, Y_obs, X_res, xvec, D_loc, nPerm, seedPerm, nSubj, nCond)
+r_demean_perm = nan(nPerm,1);
+rho_demean_perm = nan(nPerm,1);
+
+r_partial_pc_perm = nan(nPerm,1);
+rho_partial_pc_perm = nan(nPerm,1);
+
+r_perm_allCond = nan(nPerm,nCond);
+rho_perm_allCond = nan(nPerm,nCond);
+
+% Pregenerate subj indices
+rng(seedPerm, 'twister');
+indRand_allPerm = zeros(nPerm, nSubj, 'uint16');
+for iPerm = 1:nPerm   % not parfor: workers ignore rng(seedPerm), so p would change between runs (as fxn_drawBars / fxn_drawCorrAsym)
+    indRand_allPerm(iPerm, :) = uint16(randperm(nSubj));
+end
+
+% timePermStart = tic;
+parfor iPerm = 1:nPerm
+    indRandPerm = double(indRand_allPerm(iPerm, :));
+    Yrand = Y_obs(indRandPerm,:);
+
+    % (A) demean + corr null
+    YrandRes = Yrand - mean(Yrand, 1, 'omitnan');
+    r_demean_perm(iPerm) = safeCorr(X_res(:), YrandRes(:), 'Pearson');
+    rho_demean_perm(iPerm) = safeCorr(X_res(:), YrandRes(:), 'Spearman');
+
+    % (B) partialcorr + dummies null
+    YrandVec = Yrand(:);
+    r_partial_pc_perm(iPerm) = partialcorr(xvec, YrandVec, D_loc, 'type', 'Pearson', 'rows', 'complete');
+    rho_partial_pc_perm(iPerm) = partialcorr(xvec, YrandVec, D_loc, 'type', 'Spearman', 'rows', 'complete');
+
+    % (C) per-location null
+    for iCond = 1:nCond
+        r_perm_allCond(iPerm,iCond) = safeCorr(X_obs(:,iCond), Yrand(:,iCond), 'Pearson');
+        rho_perm_allCond(iPerm,iCond) = safeCorr(X_obs(:,iCond), Yrand(:,iCond), 'Spearman');
+    end
+end % iPerm
+
+P = struct();
+P.r_demean_perm = r_demean_perm;
+P.rho_demean_perm = rho_demean_perm;
+P.r_partial_pc_perm = r_partial_pc_perm;
+P.rho_partial_pc_perm = rho_partial_pc_perm;
+P.r_perm_allCond = r_perm_allCond;
+P.rho_perm_allCond = rho_perm_allCond;
+end
+
+%% Helper: bootstrap distributions and their CIs (moved unchanged from the main body)
+function B = local_bootCIs(X_obs, Y_obs, D_loc, rowIx_perSubj, x_global, x_perCond, nBoot, seedBoot, nSubj, nCond, nSamplesLine, CI95, CI68)
+r_demean_allBoot = nan(nBoot,1);
+rho_demean_allBoot = nan(nBoot,1);
+
+r_partial_pc_allBoot = nan(nBoot,1);
+rho_partial_pc_allBoot = nan(nBoot,1);
+
+r_boot_allCond = nan(nBoot,nCond);
+rho_boot_allCond = nan(nBoot,nCond);
+
+yfit_global_allBoot = nan(nBoot, nSamplesLine);
+yfit_boot_allCond = nan(nBoot, nSamplesLine, nCond);
+
+% Pregenerate subj indices
+rng(seedBoot, 'twister');
+indRand_allBoot = randi(nSubj, [nBoot, nSubj], 'uint16');
+
+% timeBootStart = tic;
+parfor iBoot = 1:nBoot
+    indRandBoot = double(indRand_allBoot(iBoot, :));
+
+    Xrand = X_obs(indRandBoot, :);
+    Yrand = Y_obs(indRandBoot, :);
+
+    % (A) partial demean + corr
+    XrandRes = Xrand - mean(Xrand, 1, 'omitnan');
+    YrandRes = Yrand - mean(Yrand, 1, 'omitnan');
+    r_demean_allBoot(iBoot) = safeCorr(XrandRes(:), YrandRes(:), 'Pearson');
+    rho_demean_allBoot(iBoot) = safeCorr(XrandRes(:), YrandRes(:), 'Spearman');
+
+    % (B) partialcorr + dummies (reuse categorical-control blocks)
+    XrandVec = Xrand(:);
+    YrandVec = Yrand(:);
+
+    rows = rowIx_perSubj(indRandBoot, :);
+    rows = rows(:);
+    Db = D_loc(rows, :);
+
+    r_partial_pc_allBoot(iBoot) = partialcorr(XrandVec, YrandVec, Db, 'type', 'Pearson', 'rows', 'complete');
+    rho_partial_pc_allBoot(iBoot) = partialcorr(XrandVec, YrandVec, Db, 'type', 'Spearman', 'rows', 'complete');
+
+    % (C) per-location corr
+    for iCond = 1:nCond
+        r_boot_allCond(iBoot,iCond) = safeCorr(Xrand(:,iCond), Yrand(:,iCond), 'Pearson');
+        rho_boot_allCond(iBoot,iCond) = safeCorr(Xrand(:,iCond), Yrand(:,iCond), 'Spearman');
+    end % iCond
+
+    % (D) regression fits
+    [~, yhatG] = local_linfit_yhat(XrandVec, YrandVec, x_global);
+    yfit_global_allBoot(iBoot,:) = yhatG;
+    for iCond = 1:nCond
+        if any(isnan(x_perCond(iCond,:))), continue; end
+        [~, yfit_boot_allCond(iBoot,:,iCond)] = local_linfit_yhat(Xrand(:,iCond), Yrand(:,iCond), x_perCond(iCond,:));
+    end % iCond
+
+end % iBoot
+% timeBootEnd = toc(timeBootStart);
+% fprintf('Bootstrapping completed in %.1f seconds (%.2f min).\n', timeBootEnd, timeBootEnd/60);
+
+%% ---------------- Bootstrap CIs (corr) ----------------
+[r_demean_med, r_demean_lb, r_demean_ub] = getCI(r_demean_allBoot, 1, 1, CI95);
+[rho_demean_med, rho_demean_lb, rho_demean_ub] = getCI(rho_demean_allBoot, 1, 1, CI95);
+
+[r_partial_pc_med, r_partial_pc_lb, r_partial_pc_ub] = getCI(r_partial_pc_allBoot, 1, 1, CI95);
+[rho_partial_pc_med, rho_partial_pc_lb, rho_partial_pc_ub] = getCI(rho_partial_pc_allBoot, 1, 1, CI95);
+
+r_allCond_lb = nan(nCond,1);
+r_allCond_ub = nan(nCond,1);
+rho_allCond_lb = nan(nCond,1);
+rho_allCond_ub = nan(nCond,1);
+
+for iCond = 1:nCond
+    [r_allCond_med, r_allCond_lb(iCond), r_allCond_ub(iCond)] = getCI(r_boot_allCond(:,iCond), 1, 1, CI95);
+    [rho_allCond_med, rho_allCond_lb(iCond), rho_allCond_ub(iCond)] = getCI(rho_boot_allCond(:,iCond), 1, 1, CI95);
+end
+
+%% ---------------- Bootstrap CIs (regression bands, 68% CI) ----------------
+% Global fits
+[~, yfit_global_lb, yfit_global_ub] = getCI(yfit_global_allBoot, 1, 1, CI68);
+
+% Per-condition fits
+yfit_lb_allLoc = nan(nCond, nSamplesLine);
+yfit_ub_allLoc = nan(nCond, nSamplesLine);
+for iCond = 1:nCond
+    tmp = squeeze(yfit_boot_allCond(:,:,iCond)); % [nBoot x nSamplesLine]
+    if all(isnan(tmp), 'all'), continue; end
+    [~, yfit_lb_allLoc(iCond,:), yfit_ub_allLoc(iCond,:)] = getCI(tmp, 1, 1, CI68);
+end
+
+B = struct();
+B.r_demean_med = r_demean_med;
+B.r_demean_lb = r_demean_lb;
+B.r_demean_ub = r_demean_ub;
+B.rho_demean_med = rho_demean_med;
+B.rho_demean_lb = rho_demean_lb;
+B.rho_demean_ub = rho_demean_ub;
+B.r_partial_pc_med = r_partial_pc_med;
+B.r_partial_pc_lb = r_partial_pc_lb;
+B.r_partial_pc_ub = r_partial_pc_ub;
+B.rho_partial_pc_med = rho_partial_pc_med;
+B.rho_partial_pc_lb = rho_partial_pc_lb;
+B.rho_partial_pc_ub = rho_partial_pc_ub;
+B.r_allCond_med = r_allCond_med;
+B.r_allCond_lb = r_allCond_lb;
+B.r_allCond_ub = r_allCond_ub;
+B.rho_allCond_med = rho_allCond_med;
+B.rho_allCond_lb = rho_allCond_lb;
+B.rho_allCond_ub = rho_allCond_ub;
+B.yfit_global_lb = yfit_global_lb;
+B.yfit_global_ub = yfit_global_ub;
+B.yfit_lb_allLoc = yfit_lb_allLoc;
+B.yfit_ub_allLoc = yfit_ub_allLoc;
 end

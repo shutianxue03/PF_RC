@@ -89,26 +89,12 @@ r_obs_pearson  = corr(x_obs, y_obs, 'Type', 'Pearson',  'Rows', 'complete');
 r_obs_spearman = corr(x_obs, y_obs, 'Type', 'Spearman', 'Rows', 'complete');
 r_obs_kendall  = corr(x_obs, y_obs, 'Type', 'Kendall',  'Rows', 'complete');
 
-%% ---- 3) Permutation test on MEDIANS (permute observer labels of Y) ----
-r_perm_pearson  = nan(nPerm,1);
-r_perm_spearman = nan(nPerm,1);
-r_perm_kendall  = nan(nPerm,1);
-
-% Pregenerate subj indices
-rng(seedPerm, 'twister');
-indRand_allPerm = zeros(nPerm, nSubj, 'uint16');
-for iPerm = 1:nPerm
-    indRand_allPerm(iPerm, :) = uint16(randperm(nSubj));
-end
-
-parfor iPerm = 1:nPerm
-    indRandPerm = double(indRand_allPerm(iPerm, :));
-    yRand  = y_obs(indRandPerm); % only shuffle y, no need for x
-
-    r_perm_pearson(iPerm)  = corr(x_obs, yRand, 'Type', 'Pearson',  'Rows', 'complete');
-    r_perm_spearman(iPerm) = corr(x_obs, yRand, 'Type', 'Spearman', 'Rows', 'complete');
-    r_perm_kendall(iPerm)  = corr(x_obs, yRand, 'Type', 'Kendall',  'Rows', 'complete');
-end % iPerm
+%% ---- 3) Permutation test on MEDIANS (permute observer labels of Y), saved/loaded by fxn_statsCache ----
+P = fxn_statsCache('fxn_drawCorrAsym_perm_v1', {x_obs, y_obs, nPerm, seedPerm}, ...
+    @() local_permNull(x_obs, y_obs, nPerm, seedPerm, nSubj));
+r_perm_pearson = P.r_perm_pearson;
+r_perm_spearman = P.r_perm_spearman;
+r_perm_kendall = P.r_perm_kendall;
 
 % permutation p-values for all tails (L / 2 / R)
 tail_all = {'left','both','right'};
@@ -126,53 +112,28 @@ for iTail = 1:nTails
     p_perm_kendall_all(iTail)  = fxn_perm_pval(r_perm_kendall,  r_obs_kendall,  tail_all{iTail});
 end % iTail
 
-%% ---- 4) Bootstrap over SUBJECTS for CIs of correlations + regression band ----
-groupAveX_allBoot = nan(nBoot,1);
-groupAveY_allBoot = nan(nBoot,1);
-r_pearson_allBoot  = nan(nBoot,1);
-r_spearman_allBoot = nan(nBoot,1);
-r_kendall_allBoot  = nan(nBoot,1);
+%% ---- 4) Bootstrap over SUBJECTS for CIs of correlations + regression band, saved/loaded by fxn_statsCache ----
+B = fxn_statsCache('fxn_drawCorrAsym_boot_v1', {x_obs, y_obs, nBoot, seedBoot, CI68, CI_level}, ...
+    @() local_bootCIs(x_obs, y_obs, nBoot, seedBoot, nSubj, CI68, CI_level));
+x_lm = B.x_lm;
+groupAveX_med = B.groupAveX_med;
+groupAveX_sem_neg68 = B.groupAveX_sem_neg68;
+groupAveX_sem_pos68 = B.groupAveX_sem_pos68;
+groupAveY_med = B.groupAveY_med;
+groupAveY_sem_neg68 = B.groupAveY_sem_neg68;
+groupAveY_sem_pos68 = B.groupAveY_sem_pos68;
+r_med = B.r_med;
+r_lb = B.r_lb;
+r_ub = B.r_ub;
+rho_med = B.rho_med;
+rho_lb = B.rho_lb;
+rho_ub = B.rho_ub;
+tau_med = B.tau_med;
+tau_lb = B.tau_lb;
+tau_ub = B.tau_ub;
+yfit_lb68 = B.yfit_lb68;
+yfit_ub68 = B.yfit_ub68;
 
-% Regression band: predicted y at x_lm for each bootstrap
-xmin = min(x_obs); xmax = max(x_obs);
-if xmin == xmax
-    xmin = xmin - 1e-6; xmax = xmax + 1e-6;
-end
-x_lm = linspace(xmin, xmax, 200);
-yfit_allBoot = nan(nBoot, numel(x_lm));
-
-% Pregenerate subj indices
-rng(seedBoot, 'twister');
-indRand_allBoot = randi(nSubj, [nBoot, nSubj], 'uint16');
-
-parfor iBoot = 1:nBoot
-    indRandBoot = double(indRand_allBoot(iBoot, :));
-    xRand = x_obs(indRandBoot);
-    yRand = y_obs(indRandBoot);
-
-    groupAveX_allBoot(iBoot) = mean(xRand, 'omitnan');
-    groupAveY_allBoot(iBoot) = mean(yRand, 'omitnan');
-
-    r_pearson_allBoot(iBoot)  = corr(xRand, yRand, 'Type', 'Pearson',  'Rows', 'complete');
-    r_spearman_allBoot(iBoot) = corr(xRand, yRand, 'Type', 'Spearman', 'Rows', 'complete');
-    r_kendall_allBoot(iBoot)  = corr(xRand, yRand, 'Type', 'Kendall',  'Rows', 'complete');
-
-    indOK = ~isnan(xRand) & ~isnan(yRand);
-    if sum(indOK) >= 2 && numel(unique(xRand(indOK))) >= 2
-        p = polyfit(xRand(indOK), yRand(indOK), 1);
-        yfit_allBoot(iBoot,:) = polyval(p, x_lm);
-    end
-end % iBoot
-
-% Summarize point and interval estimates (bootstrap)
-[groupAveX_med, ~, ~, groupAveX_sem_neg68, groupAveX_sem_pos68] = getCI(groupAveX_allBoot, 1, 1, CI68);
-[groupAveY_med, ~, ~, groupAveY_sem_neg68, groupAveY_sem_pos68] = getCI(groupAveY_allBoot, 1, 1, CI68);
-
-[r_med,   r_lb,   r_ub]   = getCI(r_pearson_allBoot,  1, 1, CI_level);
-[rho_med, rho_lb, rho_ub] = getCI(r_spearman_allBoot, 1, 1, CI_level);
-[tau_med, tau_lb, tau_ub] = getCI(r_kendall_allBoot,  1, 1, CI_level);
-
-[~, yfit_lb68, yfit_ub68] = getCI(yfit_allBoot, 1, 1, CI68);
 
 % Regression line from MEDIANS (point estimate)
 indOK_med = ~isnan(x_obs) & ~isnan(y_obs);
@@ -387,4 +348,102 @@ end
 %% ===== helper: simple ternary =====
 function out = ternary(cond, a, b)
 if cond, out = a; else, out = b; end
+end
+
+%% ===== helper: permutation null distributions (moved unchanged from the main body) =====
+function P = local_permNull(x_obs, y_obs, nPerm, seedPerm, nSubj)
+r_perm_pearson  = nan(nPerm,1);
+r_perm_spearman = nan(nPerm,1);
+r_perm_kendall  = nan(nPerm,1);
+
+% Pregenerate subj indices
+rng(seedPerm, 'twister');
+indRand_allPerm = zeros(nPerm, nSubj, 'uint16');
+for iPerm = 1:nPerm
+    indRand_allPerm(iPerm, :) = uint16(randperm(nSubj));
+end
+
+parfor iPerm = 1:nPerm
+    indRandPerm = double(indRand_allPerm(iPerm, :));
+    yRand  = y_obs(indRandPerm); % only shuffle y, no need for x
+
+    r_perm_pearson(iPerm)  = corr(x_obs, yRand, 'Type', 'Pearson',  'Rows', 'complete');
+    r_perm_spearman(iPerm) = corr(x_obs, yRand, 'Type', 'Spearman', 'Rows', 'complete');
+    r_perm_kendall(iPerm)  = corr(x_obs, yRand, 'Type', 'Kendall',  'Rows', 'complete');
+end % iPerm
+
+P = struct();
+P.r_perm_pearson = r_perm_pearson;
+P.r_perm_spearman = r_perm_spearman;
+P.r_perm_kendall = r_perm_kendall;
+end
+
+%% ===== helper: bootstrap distributions and their CIs (moved unchanged from the main body) =====
+function B = local_bootCIs(x_obs, y_obs, nBoot, seedBoot, nSubj, CI68, CI_level)
+groupAveX_allBoot = nan(nBoot,1);
+groupAveY_allBoot = nan(nBoot,1);
+r_pearson_allBoot  = nan(nBoot,1);
+r_spearman_allBoot = nan(nBoot,1);
+r_kendall_allBoot  = nan(nBoot,1);
+
+% Regression band: predicted y at x_lm for each bootstrap
+xmin = min(x_obs); xmax = max(x_obs);
+if xmin == xmax
+    xmin = xmin - 1e-6; xmax = xmax + 1e-6;
+end
+x_lm = linspace(xmin, xmax, 200);
+yfit_allBoot = nan(nBoot, numel(x_lm));
+
+% Pregenerate subj indices
+rng(seedBoot, 'twister');
+indRand_allBoot = randi(nSubj, [nBoot, nSubj], 'uint16');
+
+parfor iBoot = 1:nBoot
+    indRandBoot = double(indRand_allBoot(iBoot, :));
+    xRand = x_obs(indRandBoot);
+    yRand = y_obs(indRandBoot);
+
+    groupAveX_allBoot(iBoot) = mean(xRand, 'omitnan');
+    groupAveY_allBoot(iBoot) = mean(yRand, 'omitnan');
+
+    r_pearson_allBoot(iBoot)  = corr(xRand, yRand, 'Type', 'Pearson',  'Rows', 'complete');
+    r_spearman_allBoot(iBoot) = corr(xRand, yRand, 'Type', 'Spearman', 'Rows', 'complete');
+    r_kendall_allBoot(iBoot)  = corr(xRand, yRand, 'Type', 'Kendall',  'Rows', 'complete');
+
+    indOK = ~isnan(xRand) & ~isnan(yRand);
+    if sum(indOK) >= 2 && numel(unique(xRand(indOK))) >= 2
+        p = polyfit(xRand(indOK), yRand(indOK), 1);
+        yfit_allBoot(iBoot,:) = polyval(p, x_lm);
+    end
+end % iBoot
+
+% Summarize point and interval estimates (bootstrap)
+[groupAveX_med, ~, ~, groupAveX_sem_neg68, groupAveX_sem_pos68] = getCI(groupAveX_allBoot, 1, 1, CI68);
+[groupAveY_med, ~, ~, groupAveY_sem_neg68, groupAveY_sem_pos68] = getCI(groupAveY_allBoot, 1, 1, CI68);
+
+[r_med,   r_lb,   r_ub]   = getCI(r_pearson_allBoot,  1, 1, CI_level);
+[rho_med, rho_lb, rho_ub] = getCI(r_spearman_allBoot, 1, 1, CI_level);
+[tau_med, tau_lb, tau_ub] = getCI(r_kendall_allBoot,  1, 1, CI_level);
+
+[~, yfit_lb68, yfit_ub68] = getCI(yfit_allBoot, 1, 1, CI68);
+
+B = struct();
+B.x_lm = x_lm;
+B.groupAveX_med = groupAveX_med;
+B.groupAveX_sem_neg68 = groupAveX_sem_neg68;
+B.groupAveX_sem_pos68 = groupAveX_sem_pos68;
+B.groupAveY_med = groupAveY_med;
+B.groupAveY_sem_neg68 = groupAveY_sem_neg68;
+B.groupAveY_sem_pos68 = groupAveY_sem_pos68;
+B.r_med = r_med;
+B.r_lb = r_lb;
+B.r_ub = r_ub;
+B.rho_med = rho_med;
+B.rho_lb = rho_lb;
+B.rho_ub = rho_ub;
+B.tau_med = tau_med;
+B.tau_lb = tau_lb;
+B.tau_ub = tau_ub;
+B.yfit_lb68 = yfit_lb68;
+B.yfit_ub68 = yfit_ub68;
 end

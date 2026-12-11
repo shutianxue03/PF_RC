@@ -1,6 +1,11 @@
-# Ignore datasets and figures
-Data*/
-Figures/
+# Data/, Outputs/ and Figures/ are kept as empty folders (.gitkeep): readers download the data and
+# saved outputs from Zenodo into Data/ (see README); figures are written to Figures/.
+/Data*/*
+!/Data/.gitkeep
+/Outputs/*
+!/Outputs/.gitkeep
+/Figures/*
+!/Figures/.gitkeep
 
 # Ignore MATLAB outputs, autosaves, and compiled artifacts
 *.mat

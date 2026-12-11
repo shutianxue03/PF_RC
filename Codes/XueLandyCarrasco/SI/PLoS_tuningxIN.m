@@ -9,6 +9,14 @@
 % Also includes copies of helpers from other PLoS folders: PLoS_criterion/Codes/fxn/crit_partialSpearman.m, PLoS_criterion/Codes/fxn/crit_permPval.m, PLoS_criterion/Codes/fxn/crit_statsBox.m, PLoS_criterion/Codes/fxn/plos_compactFig.m.
 
 
+% Fast figure generation (fast_generation_figures.m sets flag_fastFigures = true): redraw Figure S9
+% from its plot cache; no analysis, permutation or bootstrap is run.
+if exist('flag_fastFigures', 'var') && flag_fastFigures
+    plos_compactFig(fullfile(getappdata(0, 'PF_RC_fastDataDir'), 'SI', 'PLoS_tuningxIN', 'plotCache', 'n12_B2_ORIgain_vs_noise.mat'));
+    plos_copyToSI(fullfile(fileparts(fileparts(fileparts(fileparts(mfilename('fullpath'))))), 'Figures', 'SI', 'PLoS_tuningxIN', 'n12_B2_ORIgain_vs_noise.png'), 'FigS9.png');
+    return
+end
+
 PLoS_tuningxIN_corrAsym();
 
 % Final figure -> PF_RC/Figures/SI/FigS9.png
@@ -398,6 +406,8 @@ function plos_compactFig(P, icons, fileOut, visible, varargin)
 if ischar(P) || isstring(P)
     % redraw from a plot cache
     C = load(P); hf = openfig(regexprep(char(P), '\.mat$', '.fig'), 'invisible');
+    % The cache stores absolute paths; re-root them at this copy of PF_RC so the redraw works on any machine
+    C.fileOut = plos_rerootPath(C.fileOut); C.icons = cellfun(@plos_rerootPath, C.icons, 'UniformOutput', false);
     P = C.Pc; [P.ax] = deal([]);
     for k = 1:numel(P), P(k).ax = findobj(hf, 'Type', 'axes', 'Tag', sprintf('plotCache_%d', k)); end
     plos_compactFig(P, C.icons, C.fileOut, 'off', false);
@@ -530,6 +540,7 @@ for iCol = 1:nCol
         'EdgeColor', 'none', 'VerticalAlignment', 'top', 'HorizontalAlignment', 'left', 'Margin', 0);
 end
 set(figC, 'PaperPositionMode', 'auto', 'InvertHardcopy', 'off');
+if ~exist(fileparts(fileOut), 'dir'), mkdir(fileparts(fileOut)); end
 print(figC, fileOut, '-dpng', '-r200');   % whole figure (exportgraphics' tight crop cuts moved labels)
 close(figC);
 end
@@ -576,4 +587,19 @@ siDir = fullfile(fileparts(fileparts(fileparts(fileparts(mfilename('fullpath')))
 if ~exist(siDir, 'dir'), mkdir(siDir); end
 copyfile(src, fullfile(siDir, name));
 fprintf('Copied %s -> %s\n', src, fullfile(siDir, name));
+end
+
+function p = plos_rerootPath(p)
+% Replace everything before /Figures/ in a stored absolute path with this copy's PF_RC folder.
+% Under fast_generation_figures.m, the location schematics are read from <PF_RC>/Data/Schematic instead.
+root = fileparts(fileparts(fileparts(fileparts(mfilename('fullpath')))));
+idx = regexp(p, '[\\/]Figures[\\/]', 'once');
+if isempty(idx), return, end
+rel = p(idx+numel('/Figures/'):end);                      % e.g., Schematic/Size_sz100/L653_full.png
+dataFast = getappdata(0, 'PF_RC_fastDataDir');
+if ~isempty(dataFast) && startsWith(rel, 'Schematic')
+    p = fullfile(dataFast, rel);
+else
+    p = fullfile(root, 'Figures', rel);
+end
 end

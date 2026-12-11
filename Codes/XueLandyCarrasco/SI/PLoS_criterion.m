@@ -20,6 +20,14 @@
 %   Outputs/NOM_Trialwise_n12/n12_n1000.mat  (compiled by SX_analysis5_NOM_trialWise, iRun = 4)
 % Writes: PLoS_criterion/Outputs/*, PLoS_criterion/Figures/*.png
 
+% Fast figure generation (fast_generation_figures.m sets flag_fastFigures = true): redraw Figure S8
+% from its plot cache and saved statistics (PLoS_crit5_S8colD); no analysis, permutation or bootstrap is run.
+if exist('flag_fastFigures', 'var') && flag_fastFigures
+    PLoS_crit5_S8colD();
+    plos_copyToSI(fullfile(fileparts(fileparts(fileparts(fileparts(mfilename('fullpath'))))), 'Figures', 'SI', 'PLoS_criterion', 'cSDT_corrAsym_compact.png'), 'FigS8.png');
+    return
+end
+
 clear; close all;
 thisDir = fileparts(mfilename('fullpath'));   % this file's folder (Codes/XueLandyCarrasco/SI)
 cd(thisDir);
@@ -71,6 +79,8 @@ cfg.projRoot = fileparts(cfg.critDir);                    % .../PF_RC
 cfg.codesDir = fullfile(cfg.projRoot, 'Codes');
 cfg.outDir   = fullfile(fileparts(fileparts(fileparts(fileparts(mfilename('fullpath'))))), 'Outputs', 'SI', 'PLoS_criterion');
 cfg.figDir   = fullfile(fileparts(fileparts(fileparts(fileparts(mfilename('fullpath'))))), 'Figures', 'SI', 'PLoS_criterion');
+dataFast = getappdata(0, 'PF_RC_fastDataDir');                 % fast_generation_figures.m: read saved results from <PF_RC>/Data
+if ~isempty(dataFast), cfg.outDir = fullfile(dataFast, 'SI', 'PLoS_criterion'); end
 cfg.fileCompiled = fullfile(cfg.projRoot, 'Outputs', 'NOM_Trialwise_n12', 'n12_n1000.mat');
 cfg.fileSummaryCSV = fullfile(cfg.outDir, 'PLoS_crit_summary.csv');
 
@@ -125,6 +135,7 @@ cfg.critSources = struct( ...
 % columns = location-level, HVA, VMA, with the paper's location schematics on top.
 cfg.compactFields = {'gain', 'Nadd'};
 cfg.schematicDir  = fullfile(cfg.projRoot, 'Figures', 'Schematic', 'Size_sz100');
+if ~isempty(dataFast), cfg.schematicDir = fullfile(dataFast, 'Schematic', 'Size_sz100'); end
 cfg.schematicFiles = struct('top', 'L653_full.png', 'HVA', 'L67-1ecc_full.png', 'VMA', 'L53-1ecc_full.png');
 cfg.iParam_cNOM = 3;   % namesModelBparams{2} = {'Additive noise','Shared noise','CriterionNOM'}
 
@@ -469,7 +480,7 @@ addpath(genpath(cfg.codesDir));
 
 fileCache = fullfile(cfg.outDir, 'plotCache', 'cSDT_corrAsym_compact.mat');
 C = load(fileCache);
-Pc = C.Pc; icons = C.icons; fileOut = C.fileOut;
+Pc = C.Pc; icons = C.icons; fileOut = plos_rerootPath(C.fileOut);
 if ~isfield(Pc, 'extR'), [Pc.extR] = deal([]); end
 assert(size(Pc, 1) == numel(cfg.compactFields), 'Plot cache rows do not match cfg.compactFields.');
 for iR = 1:size(Pc, 1)
@@ -1421,6 +1432,8 @@ function plos_compactFig(P, icons, fileOut, visible, varargin)
 if ischar(P) || isstring(P)
     % redraw from a plot cache
     C = load(P); hf = openfig(regexprep(char(P), '\.mat$', '.fig'), 'invisible');
+    % The cache stores absolute paths; re-root them at this copy of PF_RC so the redraw works on any machine
+    C.fileOut = plos_rerootPath(C.fileOut); C.icons = cellfun(@plos_rerootPath, C.icons, 'UniformOutput', false);
     P = C.Pc; [P.ax] = deal([]);
     for k = 1:numel(P), P(k).ax = findobj(hf, 'Type', 'axes', 'Tag', sprintf('plotCache_%d', k)); end
     plos_compactFig(P, C.icons, C.fileOut, 'off', false);
@@ -1553,6 +1566,7 @@ for iCol = 1:nCol
         'EdgeColor', 'none', 'VerticalAlignment', 'top', 'HorizontalAlignment', 'left', 'Margin', 0);
 end
 set(figC, 'PaperPositionMode', 'auto', 'InvertHardcopy', 'off');
+if ~exist(fileparts(fileOut), 'dir'), mkdir(fileparts(fileOut)); end
 print(figC, fileOut, '-dpng', '-r200');   % whole figure (exportgraphics' tight crop cuts moved labels)
 close(figC);
 end
@@ -1758,3 +1772,18 @@ for src, label, unit in [('cSDT', 'c$_{SDT}$', 'z units')]:
                  fontsize=11.5, fontweight='bold')
     fig.savefig(os.path.join(fig_dir, f'{src}_residual.png'), dpi=160); plt.close(fig)
 %}
+
+function p = plos_rerootPath(p)
+% Replace everything before /Figures/ in a stored absolute path with this copy's PF_RC folder.
+% Under fast_generation_figures.m, the location schematics are read from <PF_RC>/Data/Schematic instead.
+root = fileparts(fileparts(fileparts(fileparts(mfilename('fullpath')))));
+idx = regexp(p, '[\\/]Figures[\\/]', 'once');
+if isempty(idx), return, end
+rel = p(idx+numel('/Figures/'):end);                      % e.g., Schematic/Size_sz100/L653_full.png
+dataFast = getappdata(0, 'PF_RC_fastDataDir');
+if ~isempty(dataFast) && startsWith(rel, 'Schematic')
+    p = fullfile(dataFast, rel);
+else
+    p = fullfile(root, 'Figures', rel);
+end
+end

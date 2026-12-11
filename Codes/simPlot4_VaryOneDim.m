@@ -30,6 +30,9 @@ SX_RC1_setting;
 %--------------%
 nameFolder_Data = sprintf('%s/Data%s', nameFolder_server, str_part);
 nameFolder_Output = sprintf('%s/Outputs', nameFolder_server);
+% fast_generation_figures.m: read the compiled simulations and saved permutation nulls from <PF_RC>/Data
+nameFolder_fastData = getappdata(0, 'PF_RC_fastDataDir');
+if ~isempty(nameFolder_fastData), nameFolder_Output = nameFolder_fastData; end
 nameFile_R = sprintf('%s/R_A%d%s.mat', nameFolder_Output, iModelA_fit, str_part);
 nameFolder_Data_OOD = sprintf('%s/Data_OOD_%d%d', nameFolder_Data, nORI, nSF);
 nameFolder_Data_NOM_Trialwise = sprintf('%s/Data_NOM_Trialwise_%d%d', nameFolder_Data, nORI, nSF);
@@ -39,6 +42,10 @@ if isempty(dir(nameFolder_Output)), mkdir(nameFolder_Output), end
 namesMetrics_behav = {'pYES','pC','pA'};
 
 %% find IO folders
+% Load-only mode (fast_generation_figures.m): never recompile the simulations
+if ~exist(nameFile_R, 'file') && strcmp(fxn_statsCache('mode'), 'loadOnly')
+    error('simPlot4_VaryOneDim: compiled simulations not found (%s). Run this script once without load-only mode to create it.', nameFile_R);
+end
 if ~exist(nameFile_R, 'file')
 
     nameDir = dir(nameFolder_Data_NOM_Trialwise);
@@ -2375,6 +2382,10 @@ if exist(permFile_fig6, 'file')
     else
         cacheLoaded_fig6 = true;
     end
+end
+% Load-only mode (fast_generation_figures.m): never recompute the permutation nulls
+if ~cacheLoaded_fig6 && strcmp(fxn_statsCache('mode'), 'loadOnly')
+    error('simPlot4_VaryOneDim: saved permutation nulls for Fig S6 not found or out of date (%s).', permFile_fig6);
 end
 if ~cacheLoaded_fig6
     fprintf('\n Computing permutation nulls for Fig 6 (nPerm = %d)...\n', nPerm_fig6);

@@ -4,6 +4,7 @@
 % Purpose: This script compiles, analyzes and plots boostrapped data for each observer saved Data_NOM_Trialwise
 
 clear, clc, close all
+fxn_statsCache('mode', 'auto'); fxn_statsCache('dir', '');  % saved bootstrap/permutation results: compute if missing, in Outputs/cache
 set(0, 'DefaultFigureVisible', 'off')
 
 addpath(genpath('PF_RC/Codes/')) % manually add to save time
@@ -818,25 +819,20 @@ for iRun=4%[1,3,4]
                     margPred_med = getCI(margPred_allCond(iModelA_plot, iModelB_plot, iLoc, :, :, iDataset, :), 1, 5);
                     R2_med = getCI(margR2_allCond(iModelA_plot, iModelB_plot, iLoc, :, :, iDataset), 1, 5);
 
-                    % Bootstraping to derive median and CI of group averages
-                    rng(seedBoot, 'twister');
-                    indRand_allBoot = randi(nSubj, [nBoot, nSubj], 'uint16');
-
-                    marg_groupAve_allBoot = nan(nBoot, size(marg_med, 2));
-                    margPred_groupAve_allBoot = nan(nBoot, size(margPred_med, 2));
-                    R2_groupAve_allBoot = nan(nBoot, 1);
-
-                    parfor iBoot = 1:nBoot
-                        indRandBoot = double(indRand_allBoot(iBoot,:));
-                        marg_groupAve_allBoot(iBoot, :) = mean(marg_med(indRandBoot, :));
-                        margPred_groupAve_allBoot(iBoot, :) = mean(margPred_med(indRandBoot, :));
-                        R2_groupAve_allBoot(iBoot) = mean(R2_med(indRandBoot, :));
-                    end
-
-                    % Obtain median and 95% CI of boostrapped values
-                    [marg_med, marg_lb, marg_ub, marg_sem_neg, marg_sem_pos] = getCI(marg_groupAve_allBoot, 1, 1, CI68);
-                    [margPred_med, margPred_lb, margPred_ub] = getCI(margPred_groupAve_allBoot, 1, 1, CI68);
-                    [R2_med, R2_lb, R2_ub] = getCI(R2_groupAve_allBoot, 1, 1, CI95);
+                    % Bootstrapping to derive median and CI of group averages (saved/loaded by fxn_statsCache)
+                    Bt = fxn_statsCache('SX5_tuningGroupBoot_v1', {marg_med, margPred_med, R2_med, nSubj, nBoot, seedBoot, CI68, CI95}, ...
+                        @() local_boot_tuningGroup(marg_med, margPred_med, R2_med, nSubj, nBoot, seedBoot, CI68, CI95));
+                    marg_med = Bt.marg_med;
+                    marg_lb = Bt.marg_lb;
+                    marg_ub = Bt.marg_ub;
+                    marg_sem_neg = Bt.marg_sem_neg;
+                    marg_sem_pos = Bt.marg_sem_pos;
+                    margPred_med = Bt.margPred_med;
+                    margPred_lb = Bt.margPred_lb;
+                    margPred_ub = Bt.margPred_ub;
+                    R2_med = Bt.R2_med;
+                    R2_lb = Bt.R2_lb;
+                    R2_ub = Bt.R2_ub;
 
                     % Prediction (lines + bands)
                     patch([xaxis, flip(xaxis)], [margPred_lb, flip(margPred_ub)], color_comb, 'FaceAlpha', .3, 'linestyle', 'none')
@@ -1849,53 +1845,25 @@ for iRun=4%[1,3,4]
                         pred_medPerSubj = median(pred_raw, 3, 'omitnan');
 
                         % --------------------------
-                        % 3) Bootstrap across subjects: group average per bin -> boot arrays: [nBoot x nBins]
+                        % 3-4) Bootstrap across subjects (group average per bin) and point/interval estimates,
+                        %      saved/loaded by fxn_statsCache
                         % --------------------------
-                        DV_allBoot = nan(nBoot, nBins);
-                        nTrials_allBoot = nan(nBoot, nBins);
-                        data_allBoot = nan(nBoot, nBins);
-                        pred_allBoot = nan(nBoot, nBins);
-                        R2_w_allBoot = nan(nBoot, 1);
-                        NRMSE_w_allBoot = nan(nBoot, 1);
-
-                        % Pregenerate subj indices
-                        rng(seedBoot, 'twister');
-                        indRand_allBoot = randi(nSubj, [nBoot, nSubj], 'uint16');
-                        parfor iBoot = 1:nBoot
-                            % idindRandx = randi(nSubj, [1, nSubj]); % resample subjects with replacement
-                            indRandBoot = double(indRand_allBoot(iBoot,:));
-                            DV_allBoot(iBoot,:) = mean(DV_medPerSubj(:,indRandBoot), 2, 'omitnan').';
-                            nTrials_allBoot(iBoot,:) = mean(nTrials_medPerSubj(:,indRandBoot), 2, 'omitnan').';
-                            data_allBoot(iBoot,:) = mean(data_medPerSubj(:,indRandBoot), 2, 'omitnan').';
-                            pred_allBoot(iBoot,:) = mean(pred_medPerSubj(:,indRandBoot), 2, 'omitnan').';
-
-                            % Calculate weighted R2
-                            y    = data_allBoot(iBoot,:);
-                            yhat = pred_allBoot(iBoot,:);
-                            w    = nTrials_allBoot(iBoot,:);
-                            m = isfinite(y) & isfinite(yhat) & isfinite(w) & (w > 0);                             % keep valid entries
-                            y = y(m); yhat = yhat(m); w = w(m);
-                            ybar_w = sum(w .* y) / sum(w); % weighted mean
-                            SSE_w = sum(w .* (y - yhat).^2); % weighted SST
-                            SST_w = sum(w .* (y - ybar_w).^2);
-                            R2_w_allBoot(iBoot) = 1 - (SSE_w / SST_w);
-
-                            % Calculate weighted normalized RMSE
-                            wRMSE = sqrt(SSE_w / sum(w));
-                            yrng = max(y) - min(y);
-                            NRMSE_w_allBoot(iBoot) = wRMSE / yrng;   % normalized RMSE (by data range)
-                        end % iBoot
-
-                        % --------------------------
-                        % 4) Point + interval estimates from bootstrap distribution
-                        % Use getCI() (median + CI) across BOOT dimension (dim=1)
-                        % --------------------------
-                        [DV_ave, DV_lb, DV_ub] = getCI(DV_allBoot, 1, 1, CI68); % each is [1 x nBins]
-                        [nTrials_ave, ~, ~] = getCI(nTrials_allBoot, 1, 1, CI68); % [1 x nBins] (for marker size only)
-                        [data_ave, data_lb, data_ub, data_sem_neg, data_sem_pos] = getCI(data_allBoot, 1, 1, CI68);
-                        [pred_ave, pred_lb, pred_ub] = getCI(pred_allBoot, 1, 1, CI68);
-                        [R2_w_ave(iiLoc), R2_w_lb(iiLoc), R2_w_ub(iiLoc)] = getCI(R2_w_allBoot, 1, 1, CI95);
-                        [NRMSE_w_ave(iiLoc), NRMSE_w_lb(iiLoc), NRMSE_w_ub(iiLoc)] = getCI(NRMSE_w_allBoot, 1, 1, CI95);
+                        Bm = fxn_statsCache('SX5_metricsDVBoot_v1', {DV_medPerSubj, nTrials_medPerSubj, data_medPerSubj, pred_medPerSubj, nBins, nSubj, nBoot, seedBoot, CI68, CI95}, ...
+                            @() local_boot_metricsDV(DV_medPerSubj, nTrials_medPerSubj, data_medPerSubj, pred_medPerSubj, nBins, nSubj, nBoot, seedBoot, CI68, CI95));
+                        DV_ave = Bm.DV_ave;
+                        DV_lb = Bm.DV_lb;
+                        DV_ub = Bm.DV_ub;
+                        nTrials_ave = Bm.nTrials_ave;
+                        data_ave = Bm.data_ave;
+                        data_lb = Bm.data_lb;
+                        data_ub = Bm.data_ub;
+                        data_sem_neg = Bm.data_sem_neg;
+                        data_sem_pos = Bm.data_sem_pos;
+                        pred_ave = Bm.pred_ave;
+                        pred_lb = Bm.pred_lb;
+                        pred_ub = Bm.pred_ub;
+                        [R2_w_ave(iiLoc), R2_w_lb(iiLoc), R2_w_ub(iiLoc)] = deal(Bm.R2_w_ave, Bm.R2_w_lb, Bm.R2_w_ub);
+                        [NRMSE_w_ave(iiLoc), NRMSE_w_lb(iiLoc), NRMSE_w_ub(iiLoc)] = deal(Bm.NRMSE_w_ave, Bm.NRMSE_w_lb, Bm.NRMSE_w_ub);
 
                         % Make column vectors for patch/plot
                         DV_ave = DV_ave(:); DV_lb = DV_lb(:); DV_ub = DV_ub(:);
@@ -2374,48 +2342,22 @@ for iRun=4%[1,3,4]
         % (1) Subject-level summary across iterations (median)
         data_med_allSubj = squeeze(median(dNLL_allIter_allSubj, 1, 'omitnan')); % [nSubj x nCond]
 
-        % (2) Bootstrap group mean + CI for bars
-        ave_allBoot = nan(nBoot, nCond);
-        % Pregenerate subj indices
-        rng(seedBoot, 'twister');
-        indRand_allBoot = randi(nSubj, [nBoot, nSubj], 'uint16');
-        parfor iBoot = 1:nBoot
-            indRandBoot = double(indRand_allBoot(iBoot, :));
-            ave_allBoot(iBoot,:) = mean(data_med_allSubj(indRandBoot,:), 1, 'omitnan');
-        end
-
-        % getCI should return median/mean + CI bounds; here we just want point + lb/ub
-        [data_ave, data_lb, data_ub, data_sem_neg, data_sem_pos] = getCI(ave_allBoot, 1, 1, CI68);
-
-        % (3) Bootstrap CIs for mean differences for specific pairs
-        pairs_all = nchoosek(1:nCond, 2);
-        nPairs = size(pairs_all, 1);
-
-        % Compute bootstrap for ALL pairs once (so you can reuse)
-        ave_allBoot = nan(nBoot, nCond);
-        % Pregenerate subj indices
-        rng(seedBoot, 'twister');
-        indRand_allBoot = randi(nSubj, [nBoot, nSubj], 'uint16');
-        parfor iBoot = 1:nBoot
-            indRandBoot = double(indRand_allBoot(iBoot, :));
-            ave_allBoot(iBoot,:) = mean(data_med_allSubj(indRandBoot,:), 1, 'omitnan');
-        end
-
-        diffCond_allBoot = nan(nBoot, nPairs);
-        % Pregenerate subj indices
-        rng(seedBoot, 'twister');
-        indRand_allBoot = randi(nSubj, [nBoot, nSubj], 'uint16');
-        parfor iBoot = 1:nBoot
-            indRandBoot = double(indRand_allBoot(iBoot, :));
-            Xb = data_med_allSubj(indRandBoot,:); % [nSubj x nCond]
-            for iPair = 1:nPairs
-                iA = pairs_all(iPair,1);
-                iB = pairs_all(iPair,2);
-                diffCond_allBoot(iBoot, iPair) = mean(Xb(:,iA) - Xb(:,iB), 'omitnan'); % M1-M2
-            end % iPair
-        end % iBoot
-
-        [diffCond_med, diffCond_lb, diffCond_ub, diffCond_sem_neg, diffCond_sem_pos] = getCI(diffCond_allBoot, 1, 1, CI95); % use 95% for reporting
+        % (2)-(3) Bootstrap group mean + CI for bars, and CIs of pairwise mean differences
+        %         (saved/loaded by fxn_statsCache)
+        Bn = fxn_statsCache('SX5_nLLBoot_v1', {data_med_allSubj, nSubj, nCond, nBoot, seedBoot, CI68, CI95}, ...
+            @() local_boot_nLL(data_med_allSubj, nSubj, nCond, nBoot, seedBoot, CI68, CI95));
+        data_ave = Bn.data_ave;
+        data_lb = Bn.data_lb;
+        data_ub = Bn.data_ub;
+        data_sem_neg = Bn.data_sem_neg;
+        data_sem_pos = Bn.data_sem_pos;
+        pairs_all = Bn.pairs_all;
+        nPairs = Bn.nPairs;
+        diffCond_med = Bn.diffCond_med;
+        diffCond_lb = Bn.diffCond_lb;
+        diffCond_ub = Bn.diffCond_ub;
+        diffCond_sem_neg = Bn.diffCond_sem_neg;
+        diffCond_sem_pos = Bn.diffCond_sem_pos;
 
         % Set limits
         yl = ylim;
@@ -2484,7 +2426,7 @@ for iRun=4%[1,3,4]
         % %========================
 
         % xTL
-        xticks(1:size(ave_allBoot, 2))
+        xticks(1:nCond)
         xticklabels(namesModelB(iModelB_selected))
         xtickangle(45)
 
@@ -3451,4 +3393,175 @@ elseif av == 0
 else
     s = sprintf('%.1e', v);
 end
+end
+
+%%
+function Bt = local_boot_tuningGroup(marg_med, margPred_med, R2_med, nSubj, nBoot, seedBoot, CI68, CI95)
+% Bootstrap over observers of the group-average tuning function, prediction and R2 (moved from section 5).
+% Bootstraping to derive median and CI of group averages
+rng(seedBoot, 'twister');
+indRand_allBoot = randi(nSubj, [nBoot, nSubj], 'uint16');
+
+marg_groupAve_allBoot = nan(nBoot, size(marg_med, 2));
+margPred_groupAve_allBoot = nan(nBoot, size(margPred_med, 2));
+R2_groupAve_allBoot = nan(nBoot, 1);
+
+parfor iBoot = 1:nBoot
+    indRandBoot = double(indRand_allBoot(iBoot,:));
+    marg_groupAve_allBoot(iBoot, :) = mean(marg_med(indRandBoot, :));
+    margPred_groupAve_allBoot(iBoot, :) = mean(margPred_med(indRandBoot, :));
+    R2_groupAve_allBoot(iBoot) = mean(R2_med(indRandBoot, :));
+end
+
+% Obtain median and 95% CI of boostrapped values
+[marg_med, marg_lb, marg_ub, marg_sem_neg, marg_sem_pos] = getCI(marg_groupAve_allBoot, 1, 1, CI68);
+[margPred_med, margPred_lb, margPred_ub] = getCI(margPred_groupAve_allBoot, 1, 1, CI68);
+[R2_med, R2_lb, R2_ub] = getCI(R2_groupAve_allBoot, 1, 1, CI95);
+
+Bt = struct();
+Bt.marg_med = marg_med;
+Bt.marg_lb = marg_lb;
+Bt.marg_ub = marg_ub;
+Bt.marg_sem_neg = marg_sem_neg;
+Bt.marg_sem_pos = marg_sem_pos;
+Bt.margPred_med = margPred_med;
+Bt.margPred_lb = margPred_lb;
+Bt.margPred_ub = margPred_ub;
+Bt.R2_med = R2_med;
+Bt.R2_lb = R2_lb;
+Bt.R2_ub = R2_ub;
+end
+
+%%
+function Bm = local_boot_metricsDV(DV_medPerSubj, nTrials_medPerSubj, data_medPerSubj, pred_medPerSubj, nBins, nSubj, nBoot, seedBoot, CI68, CI95)
+% Bootstrap over observers of the binned detection/consistency data and predictions (moved from section 13).
+% --------------------------
+% 3) Bootstrap across subjects: group average per bin -> boot arrays: [nBoot x nBins]
+% --------------------------
+DV_allBoot = nan(nBoot, nBins);
+nTrials_allBoot = nan(nBoot, nBins);
+data_allBoot = nan(nBoot, nBins);
+pred_allBoot = nan(nBoot, nBins);
+R2_w_allBoot = nan(nBoot, 1);
+NRMSE_w_allBoot = nan(nBoot, 1);
+
+% Pregenerate subj indices
+rng(seedBoot, 'twister');
+indRand_allBoot = randi(nSubj, [nBoot, nSubj], 'uint16');
+parfor iBoot = 1:nBoot
+    % idindRandx = randi(nSubj, [1, nSubj]); % resample subjects with replacement
+    indRandBoot = double(indRand_allBoot(iBoot,:));
+    DV_allBoot(iBoot,:) = mean(DV_medPerSubj(:,indRandBoot), 2, 'omitnan').';
+    nTrials_allBoot(iBoot,:) = mean(nTrials_medPerSubj(:,indRandBoot), 2, 'omitnan').';
+    data_allBoot(iBoot,:) = mean(data_medPerSubj(:,indRandBoot), 2, 'omitnan').';
+    pred_allBoot(iBoot,:) = mean(pred_medPerSubj(:,indRandBoot), 2, 'omitnan').';
+
+    % Calculate weighted R2
+    y    = data_allBoot(iBoot,:);
+    yhat = pred_allBoot(iBoot,:);
+    w    = nTrials_allBoot(iBoot,:);
+    m = isfinite(y) & isfinite(yhat) & isfinite(w) & (w > 0);                             % keep valid entries
+    y = y(m); yhat = yhat(m); w = w(m);
+    ybar_w = sum(w .* y) / sum(w); % weighted mean
+    SSE_w = sum(w .* (y - yhat).^2); % weighted SST
+    SST_w = sum(w .* (y - ybar_w).^2);
+    R2_w_allBoot(iBoot) = 1 - (SSE_w / SST_w);
+
+    % Calculate weighted normalized RMSE
+    wRMSE = sqrt(SSE_w / sum(w));
+    yrng = max(y) - min(y);
+    NRMSE_w_allBoot(iBoot) = wRMSE / yrng;   % normalized RMSE (by data range)
+end % iBoot
+
+% --------------------------
+% 4) Point + interval estimates from bootstrap distribution
+% Use getCI() (median + CI) across BOOT dimension (dim=1)
+% --------------------------
+[DV_ave, DV_lb, DV_ub] = getCI(DV_allBoot, 1, 1, CI68); % each is [1 x nBins]
+[nTrials_ave, ~, ~] = getCI(nTrials_allBoot, 1, 1, CI68); % [1 x nBins] (for marker size only)
+[data_ave, data_lb, data_ub, data_sem_neg, data_sem_pos] = getCI(data_allBoot, 1, 1, CI68);
+[pred_ave, pred_lb, pred_ub] = getCI(pred_allBoot, 1, 1, CI68);
+[R2_w_ave, R2_w_lb, R2_w_ub] = getCI(R2_w_allBoot, 1, 1, CI95);
+[NRMSE_w_ave, NRMSE_w_lb, NRMSE_w_ub] = getCI(NRMSE_w_allBoot, 1, 1, CI95);
+
+Bm = struct();
+Bm.DV_ave = DV_ave;
+Bm.DV_lb = DV_lb;
+Bm.DV_ub = DV_ub;
+Bm.nTrials_ave = nTrials_ave;
+Bm.data_ave = data_ave;
+Bm.data_lb = data_lb;
+Bm.data_ub = data_ub;
+Bm.data_sem_neg = data_sem_neg;
+Bm.data_sem_pos = data_sem_pos;
+Bm.pred_ave = pred_ave;
+Bm.pred_lb = pred_lb;
+Bm.pred_ub = pred_ub;
+Bm.R2_w_ave = R2_w_ave;
+Bm.R2_w_lb = R2_w_lb;
+Bm.R2_w_ub = R2_w_ub;
+Bm.NRMSE_w_ave = NRMSE_w_ave;
+Bm.NRMSE_w_lb = NRMSE_w_lb;
+Bm.NRMSE_w_ub = NRMSE_w_ub;
+end
+
+%%
+function Bn = local_boot_nLL(data_med_allSubj, nSubj, nCond, nBoot, seedBoot, CI68, CI95)
+% Bootstrap over observers of the delta-nLL group means and pairwise differences (moved from section 16).
+% (2) Bootstrap group mean + CI for bars
+ave_allBoot = nan(nBoot, nCond);
+% Pregenerate subj indices
+rng(seedBoot, 'twister');
+indRand_allBoot = randi(nSubj, [nBoot, nSubj], 'uint16');
+parfor iBoot = 1:nBoot
+    indRandBoot = double(indRand_allBoot(iBoot, :));
+    ave_allBoot(iBoot,:) = mean(data_med_allSubj(indRandBoot,:), 1, 'omitnan');
+end
+
+% getCI should return median/mean + CI bounds; here we just want point + lb/ub
+[data_ave, data_lb, data_ub, data_sem_neg, data_sem_pos] = getCI(ave_allBoot, 1, 1, CI68);
+
+% (3) Bootstrap CIs for mean differences for specific pairs
+pairs_all = nchoosek(1:nCond, 2);
+nPairs = size(pairs_all, 1);
+
+% Compute bootstrap for ALL pairs once (so you can reuse)
+ave_allBoot = nan(nBoot, nCond);
+% Pregenerate subj indices
+rng(seedBoot, 'twister');
+indRand_allBoot = randi(nSubj, [nBoot, nSubj], 'uint16');
+parfor iBoot = 1:nBoot
+    indRandBoot = double(indRand_allBoot(iBoot, :));
+    ave_allBoot(iBoot,:) = mean(data_med_allSubj(indRandBoot,:), 1, 'omitnan');
+end
+
+diffCond_allBoot = nan(nBoot, nPairs);
+% Pregenerate subj indices
+rng(seedBoot, 'twister');
+indRand_allBoot = randi(nSubj, [nBoot, nSubj], 'uint16');
+parfor iBoot = 1:nBoot
+    indRandBoot = double(indRand_allBoot(iBoot, :));
+    Xb = data_med_allSubj(indRandBoot,:); % [nSubj x nCond]
+    for iPair = 1:nPairs
+        iA = pairs_all(iPair,1);
+        iB = pairs_all(iPair,2);
+        diffCond_allBoot(iBoot, iPair) = mean(Xb(:,iA) - Xb(:,iB), 'omitnan'); % M1-M2
+    end % iPair
+end % iBoot
+
+[diffCond_med, diffCond_lb, diffCond_ub, diffCond_sem_neg, diffCond_sem_pos] = getCI(diffCond_allBoot, 1, 1, CI95); % use 95% for reporting
+
+Bn = struct();
+Bn.data_ave = data_ave;
+Bn.data_lb = data_lb;
+Bn.data_ub = data_ub;
+Bn.data_sem_neg = data_sem_neg;
+Bn.data_sem_pos = data_sem_pos;
+Bn.pairs_all = pairs_all;
+Bn.nPairs = nPairs;
+Bn.diffCond_med = diffCond_med;
+Bn.diffCond_lb = diffCond_lb;
+Bn.diffCond_ub = diffCond_ub;
+Bn.diffCond_sem_neg = diffCond_sem_neg;
+Bn.diffCond_sem_pos = diffCond_sem_pos;
 end

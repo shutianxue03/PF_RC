@@ -7,6 +7,10 @@ function [pperm_allPairs, pairs]=fxn_drawBars( ...
 % - Pairwise posthoc paired t-tests for ALL pairs (per iter -> CI; perm p via sign-flip on median diffs)
 % - Bonferroni correction for pairwise perm p-values
 % - Only print significant pairs (p_perm < pThresh_print) in the title
+%
+% Saved statistics: the permutation/bootstrap results depend only on the per-observer medians, ref,
+% and the settings/seeds below; fxn_statsCache saves them once and reloads them afterwards
+% (identical numbers). See fxn_statsCache for the 'auto' / 'loadOnly' / 'off' modes.
 
 %% ---- settings ----
 % sz_text = 22; % behav, sep: 25; tunC: 22; nLL: 35;  NOM params: 25
@@ -56,193 +60,26 @@ nPairs = min([6,nPairs]) ; % Only plot the first 6 pairs for now (to avoid clutt
 %% Obtain median and CI of the data
 [data_med_allSubj, ~, ~] = getCI(data_allIter_allSubj, 1, 1, CI95); % [nSubj x nCond] median over iters
 
-%% ----------------- [NHST] Permutation p-values for ANOVA and paired contrasts (subject-level) -----------------
+%% ---- stats: permutations + bootstrap, saved/loaded by fxn_statsCache ----
+S = fxn_statsCache('fxn_drawBars_v1', ...
+    {data_med_allSubj, ref, nSubj, nCond, nPairs, nPerm, nBoot, seedPerm, seedBoot, CI95, CI68}, ...
+    @() local_computeStats(data_med_allSubj, ref, nSubj, nCond, pairs, nPairs, ...
+    nPerm, nBoot, seedPerm, seedBoot, CI95, CI68, fxn_getG));
 
-% ---------------- (1) Analysis of variance ----------------
-[Fvalue_obs, ~] = rm_oneway(data_med_allSubj);
-df_ANOVA_num = nCond - 1;
-df_ANOVA_den = (nSubj - 1) * (nCond - 1);
-Fvalue_allPerm = nan(nPerm, 1);
-
-% Pregenerate subj indices
-rng(seedPerm, 'twister');
-indRand_allPerm = zeros(nPerm, nSubj, nCond, 'uint16');
-% do NOT use parfor!!
-% Keep RNG draws serial here so the same seed gives identical permutations regardless of parallel pool size/scheduling.
-for iPerm = 1:nPerm
-    for iSubj = 1:nSubj
-        indRand_allPerm(iPerm, iSubj, :) = uint16(randperm(nCond));
-    end
-end
-
-% Generate the null distribution of F-values by shuffling condition labels within each subject
-parfor iPerm = 1:nPerm
-    data_perPerm = data_med_allSubj;
-    for iSubj = 1:nSubj
-        indRandPerm = double(squeeze(indRand_allPerm(iPerm, iSubj, :)));
-        data_perPerm(iSubj, :) = data_perPerm(iSubj, indRandPerm);  % shuffle condition labels within subject
-    end
-    Fvalue_allPerm(iPerm) = rm_oneway(data_perPerm); % rm_oneway can return [F,eta2p]; 1 output -> F
-end % iPerm
-
-pperm_ANOVA = (1 + sum(Fvalue_allPerm >= Fvalue_obs)) / (nPerm + 1);
-
-% ---------------- (2) Planned pairwise contrasts ----------------
-t_obs_allPairs  = nan(1, nPairs);   % observed |t| per pair
-CohenD_obs_allPairs  = nan(1, nPairs);   % Effect size 1: Cohen's d = mean(diff)/sd(diff)
-HedgeG_obs_allPairs  = CohenD_obs_allPairs;   % Effect size 2: Hedges' g = J*dz, J=1-3/(4*(n-1)-1)
-pperm_allPairs  = nan(1, nPairs);   % permutation p-values per pair (two-tailed)
-
-% Generate the null distribution of t-values by sign-flipping the paired differences within each subject
-rng(seedPerm, 'twister');
-sgnMat = int8((rand(nSubj, nPerm) > 0.5) * 2 - 1); % [nSubj x nPerm]
-
-for iPair = 1:nPairs
-    iCondA = pairs(iPair, 1);
-    iCondB = pairs(iPair, 2);
-
-    diffk = data_med_allSubj(:, iCondA) - data_med_allSubj(:, iCondB);  % [nSubj x 1]
-    indOK = ~isnan(diffk);
-    diffk = diffk(indOK);
-    nk    = numel(diffk);
-
-    % if nk < 2 || std(diffk, 0) == 0
-    %     t_obs_allPairs(iPair) = NaN;
-    %     CohenD_obs_allPairs(iPair) = NaN;
-    %     HedgeG_obs_allPairs(iPair) = NaN;
-    %     pperm_allPairs(iPair) = NaN;
-    %     continue;
-    % end
-
-    sd_diff = std(diffk, 0);
-    denom   = sd_diff / sqrt(nk);
-
-    % observed stats
-    t_obs_allPairs(iPair) = abs(mean(diffk) / denom);  % |t|
-    CohenD_obs_allPairs(iPair) = mean(diffk) / sd_diff;     % dz (signed)
-    HedgeG_obs_allPairs(iPair) = fxn_getG(nk, CohenD_obs_allPairs(iPair));
-
-    % sign-flip null: only numerator changes
-    sgn      = double(sgnMat(indOK, :));                 % [nk x nPerm]
-    num_perm = mean(diffk .* sgn, 1);            % [1 x nPerm]
-    t_perm   = abs(num_perm / denom);            % [1 x nPerm]
-
-    % two-tailed permutation p-value (+1 correction)
-    pperm_allPairs(iPair) = (1 + sum(t_perm >= t_obs_allPairs(iPair))) / (nPerm + 1);
-end % iPair
-
-% ---------------- (3) Comparison to the reference (per condition) ----------------
-if ~isnan(ref)
-    % Initialize outputs with the variable names you implied
-    tRef_obs_allCond    = nan(1, nCond);   % observed |t| for (cond - ref)
-    CohenD_Ref_obs_allCond    = nan(1, nCond);   % observed Cohen's d for (cond - ref)
-    HedgeG_Ref_obs_allCond = CohenD_Ref_obs_allCond;
-    pperm_ref_allCond   = nan(1, nCond);   % permutation p-values per condition (two-tailed)
-
-    % Pre-generate sign flips once (consistent null draws)
-    rng(seedPerm+1e3, 'twister');
-    sgnMat_ref = int8((rand(nSubj, nPerm) > 0.5) * 2 - 1);   % [nSubj x nPerm]
-
-    % Generate the null distribution of t-values
-    for iCond = 1:nCond
-        diffk = data_med_allSubj(:, iCond) - ref;      % [nSubj x 1]
-        indOK = ~isnan(diffk);
-        diffk = diffk(indOK);
-        nk    = numel(diffk);
-
-        % if nk < 2 || std(diffk, 0) == 0
-        %     tRef_obs_allCond(iCond)  = NaN;
-        %     dzRef_obs_allCond(iCond)  = NaN;
-        %     gzRef_obs_allCond(iCond)  = NaN;
-        %     pperm_ref_allCond(iCond) = NaN;
-        %     continue;
-        % end
-
-        sd_diff = std(diffk, 0);
-        denom   = sd_diff / sqrt(nk);
-
-        % observed
-        tRef_obs_allCond(iCond) = abs(mean(diffk) / denom);  % |t|
-        CohenD_Ref_obs_allCond(iCond) = mean(diffk) / sd_diff;     % Cohen's d (signed)
-        HedgeG_Ref_obs_allCond(iCond) = fxn_getG(nk, CohenD_Ref_obs_allCond(iCond));     % Hedges' g (signed)
-
-        % sign-flip null
-        sgn      = double(sgnMat_ref(indOK, :));                % [nk x nPerm]
-        num_perm = mean(diffk .* sgn, 1);               % [1 x nPerm]
-        t_perm   = abs(num_perm / denom);               % [1 x nPerm]
-
-        pperm_ref_allCond(iCond) = (1 + sum(t_perm >= tRef_obs_allCond(iCond))) / (nPerm + 1);
-    end % iCond
-end
-
-%% ---------------- [Bootstrap] CIs for planned contrasts (row bootstrap over subjects) --------------
-
-CI_diffPair = 1 - 0.05;   % planned -> 95%
-CI_refPair  = 1 - 0.05;   % planned -> 95%
-
-% Empty placeholders
-groupAve_allBoot = nan(nBoot, nCond);
-eta2p_allBoot = nan(nBoot, 1);
-diffPair_allBoot = nan(nBoot, nPairs); % difference among conditions
-CohenDPair_allBoot = diffPair_allBoot; % Cohen's d
-HedgeGPair_allBoot = CohenDPair_allBoot; % Hedges' g
-
-diffRef_allBoot = nan(nBoot, nCond); % difference between each cond and the ref
-CohenDRef_allBoot = diffRef_allBoot;
-HedgeGRef_allBoot = CohenDRef_allBoot;
-
-% Pregenerate subj indices
-rng(seedBoot, 'twister');
-indRand_allBoot = randi(nSubj, [nBoot, nSubj]);
-
-parfor iBoot = 1:nBoot
-    % resample rows (subjects) with replacement
-    % indResampled = randi(nSubj, [1, nSubj]);
-    indRandBoot = double(indRand_allBoot(iBoot, :));
-    dataRand = data_med_allSubj(indRandBoot, :);   % [nSubj x nCond] bootstrap sample
-
-    % Group average (for plotting)
-    groupAve_allBoot(iBoot, :) = mean(dataRand, 1);  % bootstrap mean per condition
-
-    % Analysis of variance
-    [~, eta2p_allBoot(iBoot)] = rm_oneway(dataRand);
-
-    % Pairwise planned differences
-    for iPair = 1:nPairs
-        iCondA = pairs(iPair, 1);
-        iCondB = pairs(iPair, 2);
-        diffk = dataRand(:, iCondA) - dataRand(:, iCondB);
-        diffPair_allBoot(iBoot, iPair) = mean(diffk);
-        CohenDPair_allBoot(iBoot, iPair) = mean(diffk, 'omitnan')/std(diffk);
-        HedgeGPair_allBoot(iBoot, iPair) = fxn_getG(numel(diffk), CohenDPair_allBoot(iBoot, iPair));
-
-    end % iPair
-
-    % Comparisons to reference
-    if ~isnan(ref)
-        for iCond = 1:nCond
-            diffk = dataRand(:, iCond) - ref;
-            diffRef_allBoot(iBoot, iCond) = mean(diffk);
-            CohenDRef_allBoot(iBoot, iCond) = mean(diffk)/std(diffk);
-            HedgeGRef_allBoot(iBoot, iCond) = fxn_getG(numel(diffk), CohenDRef_allBoot(iBoot, iCond));
-        end % iCond
-    end
-end % iBoot
-
-%% Obtain point and interval estimates
-% 68% CI for plotting
-[groupAve_med, ~, ~, groupAve_sem_neg68, groupAve_sem_pos68] = getCI(groupAve_allBoot, 1, 1, CI68);
-% 95% CI for reporting
-[~, groupAve_lb95, groupAve_ub95] = getCI(groupAve_allBoot, 1, 1, CI95);
-
-[eta2p_med, eta2p_lb, eta2p_ub] = getCI(eta2p_allBoot, 1, 1, CI95);
-[diffPair_med, diffPair_lb, diffPair_ub] = getCI(diffPair_allBoot, 1, 1, CI_diffPair); % for reporting
-[~, ~, ~, diffPair_sem_neg, diffPair_sem_pos] = getCI(diffPair_allBoot, 1, 1, CI68); % for plotting
-% [CohenDPair_med, CohenDPair_lb, CohenDPair_ub] = getCI(CohenDPair_allBoot, 1, 1, CI_diffPair);
-[HedgeGPair_med, HedgeGPair_lb, HedgeGPair_ub] = getCI(HedgeGPair_allBoot, 1, 1, CI_diffPair);
-[~, diffRef_lb, diffRef_ub] = getCI(diffRef_allBoot, 1, 1, CI_refPair);
-% [CohenDRef_med, CohenDRef_lb, CohenDRef_ub] = getCI(CohenDRef_allBoot, 1, 1, CI_refPair);
-[HedgeGRef_med, HedgeGRef_lb, HedgeGRef_ub] = getCI(HedgeGRef_allBoot, 1, 1, CI_refPair);
+% Unpack (names as used by the string/plot code below)
+df_ANOVA_num = S.df_ANOVA_num; df_ANOVA_den = S.df_ANOVA_den;
+Fvalue_obs = S.Fvalue_obs; pperm_ANOVA = S.pperm_ANOVA;
+eta2p_med = S.eta2p_med; eta2p_lb = S.eta2p_lb; eta2p_ub = S.eta2p_ub;
+t_obs_allPairs = S.t_obs_allPairs; pperm_allPairs = S.pperm_allPairs;
+diffPair_med = S.diffPair_med; diffPair_lb = S.diffPair_lb; diffPair_ub = S.diffPair_ub;
+diffPair_sem_neg = S.diffPair_sem_neg; diffPair_sem_pos = S.diffPair_sem_pos;
+HedgeGPair_med = S.HedgeGPair_med; HedgeGPair_lb = S.HedgeGPair_lb; HedgeGPair_ub = S.HedgeGPair_ub;
+groupAve_med = S.groupAve_med; groupAve_lb95 = S.groupAve_lb95; groupAve_ub95 = S.groupAve_ub95;
+groupAve_sem_neg68 = S.groupAve_sem_neg68; groupAve_sem_pos68 = S.groupAve_sem_pos68;
+tRef_obs_allCond = S.tRef_obs_allCond; pperm_ref_allCond = S.pperm_ref_allCond;
+diffRef_lb = S.diffRef_lb; diffRef_ub = S.diffRef_ub;
+HedgeGRef_med = S.HedgeGRef_med; HedgeGRef_lb = S.HedgeGRef_lb; HedgeGRef_ub = S.HedgeGRef_ub;
+CI_diffPair = S.CI_diffPair; CI_refPair = S.CI_refPair;
 
 %% Strings handling
 
@@ -454,4 +291,236 @@ else
     str = regexprep(str, '(\.\d*?)0+$', '$1');
     str = regexprep(str, '\.$', '');
 end
+end
+
+
+
+%%
+function S = local_computeStats(data_med_allSubj, ref, nSubj, nCond, pairs, nPairs, ...
+    nPerm, nBoot, seedPerm, seedBoot, CI95, CI68, fxn_getG)
+% Permutation p-values and bootstrap CIs (moved unchanged from the main function body).
+
+% Outputs that exist only when ref is given
+tRef_obs_allCond = nan(1, nCond); pperm_ref_allCond = nan(1, nCond);
+
+%% ----------------- [NHST] Permutation p-values for ANOVA and paired contrasts (subject-level) -----------------
+
+% ---------------- (1) Analysis of variance ----------------
+[Fvalue_obs, ~] = rm_oneway(data_med_allSubj);
+df_ANOVA_num = nCond - 1;
+df_ANOVA_den = (nSubj - 1) * (nCond - 1);
+Fvalue_allPerm = nan(nPerm, 1);
+
+% Pregenerate subj indices
+rng(seedPerm, 'twister');
+indRand_allPerm = zeros(nPerm, nSubj, nCond, 'uint16');
+% do NOT use parfor!!
+% Keep RNG draws serial here so the same seed gives identical permutations regardless of parallel pool size/scheduling.
+for iPerm = 1:nPerm
+    for iSubj = 1:nSubj
+        indRand_allPerm(iPerm, iSubj, :) = uint16(randperm(nCond));
+    end
+end
+
+% Generate the null distribution of F-values by shuffling condition labels within each subject
+parfor iPerm = 1:nPerm
+    data_perPerm = data_med_allSubj;
+    for iSubj = 1:nSubj
+        indRandPerm = double(squeeze(indRand_allPerm(iPerm, iSubj, :)));
+        data_perPerm(iSubj, :) = data_perPerm(iSubj, indRandPerm);  % shuffle condition labels within subject
+    end
+    Fvalue_allPerm(iPerm) = rm_oneway(data_perPerm); % rm_oneway can return [F,eta2p]; 1 output -> F
+end % iPerm
+
+pperm_ANOVA = (1 + sum(Fvalue_allPerm >= Fvalue_obs)) / (nPerm + 1);
+
+% ---------------- (2) Planned pairwise contrasts ----------------
+t_obs_allPairs  = nan(1, nPairs);   % observed |t| per pair
+CohenD_obs_allPairs  = nan(1, nPairs);   % Effect size 1: Cohen's d = mean(diff)/sd(diff)
+HedgeG_obs_allPairs  = CohenD_obs_allPairs;   % Effect size 2: Hedges' g = J*dz, J=1-3/(4*(n-1)-1)
+pperm_allPairs  = nan(1, nPairs);   % permutation p-values per pair (two-tailed)
+
+% Generate the null distribution of t-values by sign-flipping the paired differences within each subject
+rng(seedPerm, 'twister');
+sgnMat = int8((rand(nSubj, nPerm) > 0.5) * 2 - 1); % [nSubj x nPerm]
+
+for iPair = 1:nPairs
+    iCondA = pairs(iPair, 1);
+    iCondB = pairs(iPair, 2);
+
+    diffk = data_med_allSubj(:, iCondA) - data_med_allSubj(:, iCondB);  % [nSubj x 1]
+    indOK = ~isnan(diffk);
+    diffk = diffk(indOK);
+    nk    = numel(diffk);
+
+    % if nk < 2 || std(diffk, 0) == 0
+    %     t_obs_allPairs(iPair) = NaN;
+    %     CohenD_obs_allPairs(iPair) = NaN;
+    %     HedgeG_obs_allPairs(iPair) = NaN;
+    %     pperm_allPairs(iPair) = NaN;
+    %     continue;
+    % end
+
+    sd_diff = std(diffk, 0);
+    denom   = sd_diff / sqrt(nk);
+
+    % observed stats
+    t_obs_allPairs(iPair) = abs(mean(diffk) / denom);  % |t|
+    CohenD_obs_allPairs(iPair) = mean(diffk) / sd_diff;     % dz (signed)
+    HedgeG_obs_allPairs(iPair) = fxn_getG(nk, CohenD_obs_allPairs(iPair));
+
+    % sign-flip null: only numerator changes
+    sgn      = double(sgnMat(indOK, :));                 % [nk x nPerm]
+    num_perm = mean(diffk .* sgn, 1);            % [1 x nPerm]
+    t_perm   = abs(num_perm / denom);            % [1 x nPerm]
+
+    % two-tailed permutation p-value (+1 correction)
+    pperm_allPairs(iPair) = (1 + sum(t_perm >= t_obs_allPairs(iPair))) / (nPerm + 1);
+end % iPair
+
+% ---------------- (3) Comparison to the reference (per condition) ----------------
+if ~isnan(ref)
+    % Initialize outputs with the variable names you implied
+    tRef_obs_allCond    = nan(1, nCond);   % observed |t| for (cond - ref)
+    CohenD_Ref_obs_allCond    = nan(1, nCond);   % observed Cohen's d for (cond - ref)
+    HedgeG_Ref_obs_allCond = CohenD_Ref_obs_allCond;
+    pperm_ref_allCond   = nan(1, nCond);   % permutation p-values per condition (two-tailed)
+
+    % Pre-generate sign flips once (consistent null draws)
+    rng(seedPerm+1e3, 'twister');
+    sgnMat_ref = int8((rand(nSubj, nPerm) > 0.5) * 2 - 1);   % [nSubj x nPerm]
+
+    % Generate the null distribution of t-values
+    for iCond = 1:nCond
+        diffk = data_med_allSubj(:, iCond) - ref;      % [nSubj x 1]
+        indOK = ~isnan(diffk);
+        diffk = diffk(indOK);
+        nk    = numel(diffk);
+
+        % if nk < 2 || std(diffk, 0) == 0
+        %     tRef_obs_allCond(iCond)  = NaN;
+        %     dzRef_obs_allCond(iCond)  = NaN;
+        %     gzRef_obs_allCond(iCond)  = NaN;
+        %     pperm_ref_allCond(iCond) = NaN;
+        %     continue;
+        % end
+
+        sd_diff = std(diffk, 0);
+        denom   = sd_diff / sqrt(nk);
+
+        % observed
+        tRef_obs_allCond(iCond) = abs(mean(diffk) / denom);  % |t|
+        CohenD_Ref_obs_allCond(iCond) = mean(diffk) / sd_diff;     % Cohen's d (signed)
+        HedgeG_Ref_obs_allCond(iCond) = fxn_getG(nk, CohenD_Ref_obs_allCond(iCond));     % Hedges' g (signed)
+
+        % sign-flip null
+        sgn      = double(sgnMat_ref(indOK, :));                % [nk x nPerm]
+        num_perm = mean(diffk .* sgn, 1);               % [1 x nPerm]
+        t_perm   = abs(num_perm / denom);               % [1 x nPerm]
+
+        pperm_ref_allCond(iCond) = (1 + sum(t_perm >= tRef_obs_allCond(iCond))) / (nPerm + 1);
+    end % iCond
+end
+
+%% ---------------- [Bootstrap] CIs for planned contrasts (row bootstrap over subjects) --------------
+
+CI_diffPair = 1 - 0.05;   % planned -> 95%
+CI_refPair  = 1 - 0.05;   % planned -> 95%
+
+% Empty placeholders
+groupAve_allBoot = nan(nBoot, nCond);
+eta2p_allBoot = nan(nBoot, 1);
+diffPair_allBoot = nan(nBoot, nPairs); % difference among conditions
+CohenDPair_allBoot = diffPair_allBoot; % Cohen's d
+HedgeGPair_allBoot = CohenDPair_allBoot; % Hedges' g
+
+diffRef_allBoot = nan(nBoot, nCond); % difference between each cond and the ref
+CohenDRef_allBoot = diffRef_allBoot;
+HedgeGRef_allBoot = CohenDRef_allBoot;
+
+% Pregenerate subj indices
+rng(seedBoot, 'twister');
+indRand_allBoot = randi(nSubj, [nBoot, nSubj]);
+
+parfor iBoot = 1:nBoot
+    % resample rows (subjects) with replacement
+    % indResampled = randi(nSubj, [1, nSubj]);
+    indRandBoot = double(indRand_allBoot(iBoot, :));
+    dataRand = data_med_allSubj(indRandBoot, :);   % [nSubj x nCond] bootstrap sample
+
+    % Group average (for plotting)
+    groupAve_allBoot(iBoot, :) = mean(dataRand, 1);  % bootstrap mean per condition
+
+    % Analysis of variance
+    [~, eta2p_allBoot(iBoot)] = rm_oneway(dataRand);
+
+    % Pairwise planned differences
+    for iPair = 1:nPairs
+        iCondA = pairs(iPair, 1);
+        iCondB = pairs(iPair, 2);
+        diffk = dataRand(:, iCondA) - dataRand(:, iCondB);
+        diffPair_allBoot(iBoot, iPair) = mean(diffk);
+        CohenDPair_allBoot(iBoot, iPair) = mean(diffk, 'omitnan')/std(diffk);
+        HedgeGPair_allBoot(iBoot, iPair) = fxn_getG(numel(diffk), CohenDPair_allBoot(iBoot, iPair));
+
+    end % iPair
+
+    % Comparisons to reference
+    if ~isnan(ref)
+        for iCond = 1:nCond
+            diffk = dataRand(:, iCond) - ref;
+            diffRef_allBoot(iBoot, iCond) = mean(diffk);
+            CohenDRef_allBoot(iBoot, iCond) = mean(diffk)/std(diffk);
+            HedgeGRef_allBoot(iBoot, iCond) = fxn_getG(numel(diffk), CohenDRef_allBoot(iBoot, iCond));
+        end % iCond
+    end
+end % iBoot
+
+%% Obtain point and interval estimates
+% 68% CI for plotting
+[groupAve_med, ~, ~, groupAve_sem_neg68, groupAve_sem_pos68] = getCI(groupAve_allBoot, 1, 1, CI68);
+% 95% CI for reporting
+[~, groupAve_lb95, groupAve_ub95] = getCI(groupAve_allBoot, 1, 1, CI95);
+
+[eta2p_med, eta2p_lb, eta2p_ub] = getCI(eta2p_allBoot, 1, 1, CI95);
+[diffPair_med, diffPair_lb, diffPair_ub] = getCI(diffPair_allBoot, 1, 1, CI_diffPair); % for reporting
+[~, ~, ~, diffPair_sem_neg, diffPair_sem_pos] = getCI(diffPair_allBoot, 1, 1, CI68); % for plotting
+% [CohenDPair_med, CohenDPair_lb, CohenDPair_ub] = getCI(CohenDPair_allBoot, 1, 1, CI_diffPair);
+[HedgeGPair_med, HedgeGPair_lb, HedgeGPair_ub] = getCI(HedgeGPair_allBoot, 1, 1, CI_diffPair);
+[~, diffRef_lb, diffRef_ub] = getCI(diffRef_allBoot, 1, 1, CI_refPair);
+% [CohenDRef_med, CohenDRef_lb, CohenDRef_ub] = getCI(CohenDRef_allBoot, 1, 1, CI_refPair);
+[HedgeGRef_med, HedgeGRef_lb, HedgeGRef_ub] = getCI(HedgeGRef_allBoot, 1, 1, CI_refPair);
+
+S = struct();
+S.df_ANOVA_num = df_ANOVA_num;
+S.df_ANOVA_den = df_ANOVA_den;
+S.Fvalue_obs = Fvalue_obs;
+S.pperm_ANOVA = pperm_ANOVA;
+S.eta2p_med = eta2p_med;
+S.eta2p_lb = eta2p_lb;
+S.eta2p_ub = eta2p_ub;
+S.t_obs_allPairs = t_obs_allPairs;
+S.pperm_allPairs = pperm_allPairs;
+S.diffPair_med = diffPair_med;
+S.diffPair_lb = diffPair_lb;
+S.diffPair_ub = diffPair_ub;
+S.diffPair_sem_neg = diffPair_sem_neg;
+S.diffPair_sem_pos = diffPair_sem_pos;
+S.HedgeGPair_med = HedgeGPair_med;
+S.HedgeGPair_lb = HedgeGPair_lb;
+S.HedgeGPair_ub = HedgeGPair_ub;
+S.groupAve_med = groupAve_med;
+S.groupAve_lb95 = groupAve_lb95;
+S.groupAve_ub95 = groupAve_ub95;
+S.groupAve_sem_neg68 = groupAve_sem_neg68;
+S.groupAve_sem_pos68 = groupAve_sem_pos68;
+S.tRef_obs_allCond = tRef_obs_allCond;
+S.pperm_ref_allCond = pperm_ref_allCond;
+S.diffRef_lb = diffRef_lb;
+S.diffRef_ub = diffRef_ub;
+S.HedgeGRef_med = HedgeGRef_med;
+S.HedgeGRef_lb = HedgeGRef_lb;
+S.HedgeGRef_ub = HedgeGRef_ub;
+S.CI_diffPair = CI_diffPair;
+S.CI_refPair = CI_refPair;
 end

@@ -9,21 +9,27 @@
 %PLoS_runAll  Run the full PLoS reviewer simulation (about 10 min on a 10-core laptop).
 %   1) energy bank of stimuli across contrasts       (~1 min)
 %   2) predicted psychometric functions per observer (~40 s per observer)
-%   3) figures + statistics (p(yes) slopes, No Nmul model)
-%   4) Baker & Meese (2012) Fig. 3 overlay (p(yes) slopes)
-%   5) combined four-panel figure (3 on top, 4 below)
+%   3) figures + statistics (p(yes) slopes, No Nmul model) -> Figure S7 (panels A, B)
+% The Baker & Meese (2012) Fig. 3 overlay (old steps 4-5, panel C) was removed: adapting
+% another paper's figure needs permission. Their published slopes are still cited as numbers
+% in the statistics (cfg.lit, cfg.BM2012).
 thisDir = fileparts(mfilename('fullpath'));   % this file's folder (Codes/XueLandyCarrasco/SI)
 addpath(thisDir);
+% Fast figure generation (fast_generation_figures.m sets flag_fastFigures = true): redraw Figure S7
+% from the saved simulation results (step 3 only); steps 1-2 (the simulation) are not run.
+if exist('flag_fastFigures', 'var') && flag_fastFigures
+    PLoS_sim3_plotStats;
+    plos_copyToSI(fullfile(fileparts(fileparts(fileparts(fileparts(mfilename('fullpath'))))), 'Figures', 'SI', 'PLoS_slope', 'PLoS_Fig_PFslopes.png'), 'FigS7.png');
+    return
+end
 PLoS_sim1_energyBank;
 PLoS_sim2_predictPF;
 PLoS_sim3_plotStats;
-PLoS_sim4_BM2012overlay;
-PLoS_sim5_combine;
 
 
 
 % Final figure -> PF_RC/Figures/SI/FigS7.png
-plos_copyToSI(fullfile(fileparts(fileparts(fileparts(fileparts(mfilename('fullpath'))))), 'Figures', 'SI', 'PLoS_slope', 'PLoS_Fig_combined.png'), 'FigS7.png');
+plos_copyToSI(fullfile(fileparts(fileparts(fileparts(fileparts(mfilename('fullpath'))))), 'Figures', 'SI', 'PLoS_slope', 'PLoS_Fig_PFslopes.png'), 'FigS7.png');
 
 %% ======================= Local functions =======================
 
@@ -46,6 +52,10 @@ cfg.projRoot = fileparts(cfg.simDir);                     % .../PF_RC
 cfg.codesDir = fullfile(cfg.projRoot, 'Codes');
 cfg.outDir   = fullfile(fileparts(fileparts(fileparts(fileparts(mfilename('fullpath'))))), 'Outputs', 'SI', 'PLoS_slope');
 cfg.figDir   = fullfile(fileparts(fileparts(fileparts(fileparts(mfilename('fullpath'))))), 'Figures', 'SI', 'PLoS_slope');
+dataFast = getappdata(0, 'PF_RC_fastDataDir');                 % fast_generation_figures.m: read saved results from <PF_RC>/Data
+if ~isempty(dataFast)
+    cfg.outDir = fullfile(dataFast, 'SI', 'PLoS_slope');
+end
 cfg.dataOOD  = fullfile(cfg.projRoot, 'Data_Human', 'Data_OOD_1919');
 cfg.dataNOM  = fullfile(cfg.projRoot, 'Data_Human', 'Data_NOM_Trialwise_1919');
 
@@ -125,13 +135,8 @@ cfg.lit(1).range = [3, 4];
 cfg.lit(2).label = 'Linear ideal observer (\beta \approx 1.3)';
 cfg.lit(2).range = [1.2, 1.4];
 
-% Baker & Meese (2012) Fig. 3a summary points: [beta without noise, beta with noise]
+% Baker & Meese (2012) summary: [beta without noise, beta with noise]
 cfg.BM2012.geoMean    = [3.03, 2.02];    % geometric mean across 18 studies
-cfg.BM2012.linear     = 1.3;             % orange line in Fig. 3a
-% Their own observers: beta at detection threshold "around 3.5" (x values
-% approximate); with 2D white noise DHB 1.22, LP 1.82; with 0D noise DHB 1.28, LP 1.47.
-cfg.BM2012.obs2D      = [3.5 1.22; 3.5 1.82];
-cfg.BM2012.obs0D      = [3.5 1.28; 3.5 1.47];
 
 end
 
@@ -695,162 +700,6 @@ r.val.scaleRatio = r.val.scaleRatio(iLoc, :);
 for k = 1:numel(r.params)
     if ~isempty(r.params{k}), r.params{k} = r.params{k}(iLoc, :, :); end
 end
-end
-
-% ---- PLoS_slope/Codes/PLoS_sim4_BM2012overlay.m ----
-function PLoS_sim4_BM2012overlay(checkCalib)
-%PLoS_sim4_BM2012overlay  Overlay the model's predicted slopes on Baker &
-% Meese (2012, JoV 12(10):20) Figure 3a and 3b.
-%
-% The original panels are shown faded; the No Nmul model (fitted template,
-% its own fitted noise parameters) is drawn on top as one dot per perifoveal location
-% (mean +/- 1 SEM across observers), coloured as in the manuscript, in the
-% panels' own data coordinates.
-%   (a) beta in external noise vs beta without external noise
-%   (b) beta in external noise at 2 noise dimensions: our noise is a static
-%       2D field (varies in orientation and spatial frequency, not in time)
-% The model shown is set by iBshow / tmplShow below.
-%
-% Slopes plotted here are the Weibull beta of the psychometric function
-% fitted to p(yes) vs Gabor contrast (betaSubjLoc), the same slope as in the
-% main figure. Baker & Meese's published values are 2AFC/2IFC slopes.
-%
-% Source images (git-ignored, for internal use / reviewer response only):
-%   Figures/BM2012_Fig3a_crop.png, Figures/BM2012_Fig3b_crop.png
-% Made from page 6 of the paper PDF with
-%   pdftoppm -f 6 -l 6 -r 600 -png paper.pdf p6
-%   magick p6-06.png -crop 2340x1440+180+480  +repage BM2012_Fig3a_crop.png
-%   magick p6-06.png -crop 1620x1440+180+1950 +repage BM2012_Fig3b_crop.png
-% Pixel calibration below was read from the tick marks of those crops and
-% checked against the unity line and the beta = 1.3 line (checkCalib = true
-% draws both on top).
-%
-% Requires Outputs/PLoS_PFsim_summary.mat (written by PLoS_sim3_plotStats).
-
-if nargin < 1, checkCalib = false; end
-cfg = PLoS_settings();
-S = load(fullfile(cfg.outDir, 'PLoS_PFsim_summary.mat'));
-NM = cfg.noiseModels;
-iBshow = 2; tmplShow = 'fitted';           % No Nmul, fitted template
-% perifoveal locations only; the summary already holds just cfg.locsShow (fovea dropped in sim3)
-colLoc = cfg.locColors(cfg.locsShow, :);
-nL = numel(cfg.locsShow); assert(size(S.betaSubjLoc, 3) == nL, 'Rerun PLoS_sim3_plotStats');
-bN = squeeze(S.betaSubjLoc(cfg.condIdx(iBshow, tmplShow, true), :, :));    % observer x location (p(yes) beta)
-b0 = squeeze(S.betaSubjLoc(cfg.condIdx(iBshow, tmplShow, false), :, :));
-msem = @(v) deal(mean(v, 'omitnan'), std(v, 'omitnan') / sqrt(sum(~isnan(v))));
-
-% Pixel calibration (600-dpi crops): px = p0 + slope * log2(beta)
-calA.x = @(b) 582  + 275.7 * log2(b);
-calA.y = @(b) 1006 - 276.0 * log2(b);
-calB.x = @(d) 540  + 257.3 * d;
-calB.y = @(b) 980  - 274.5 * log2(b);
-
-alphaImg = 0.25;
-fig = figure('Color', 'w', 'Position', [50 50 2500 1020], 'Visible', 'off');
-set(fig, 'DefaultAxesFontName', 'Helvetica', 'DefaultTextFontName', 'Helvetica');
-% dot style matches Figures/PLoS_Fig_PFslopes.png: location colours, white edge, error bars in the dot colour
-msDot = 24; lwErr = 4;
-
-% ---------- (a) ----------
-Ia = readRGB(fullfile(cfg.figDir, 'BM2012_Fig3a_crop.png'));
-Ia(56:172, 318:470, :) = 255;     % mask the original '(a)' label (combined figure letters it C)
-ax = axes(fig, 'Position', [0.005 0.02 0.585 0.96]); hold(ax, 'on');
-image(ax, Ia, 'AlphaData', alphaImg);
-axis(ax, 'image', 'off'); set(ax, 'YDir', 'reverse');
-% The four perifoveal locations nearly coincide here, so panel (a) shows one
-% empty red star: mean over locations per observer, then mean +/- 1 SEM across
-% observers (cross = SEM in each direction), with red dashed drop lines to both axes.
-oN = mean(bN, 2, 'omitnan'); o0 = mean(b0, 2, 'omitnan');     % observer means over locations
-[myAll, syAll] = msem(oN); [mxAll, sxAll] = msem(o0);
-xAx = calA.x(0.5); yAx = calA.y(0.5);           % left / bottom axis lines of the published panel (beta = 0.5)
-plot(ax, [xAx calA.x(mxAll)], calA.y(myAll)*[1 1], '--', 'Color', [1 0 0], 'LineWidth', 3);
-plot(ax, calA.x(mxAll)*[1 1], [yAx calA.y(myAll)], '--', 'Color', [1 0 0], 'LineWidth', 3);
-plot(ax, calA.x([mxAll-sxAll mxAll+sxAll]), calA.y(myAll)*[1 1], '-', 'Color', [1 0 0], 'LineWidth', lwErr);
-plot(ax, calA.x(mxAll)*[1 1], calA.y([myAll-syAll myAll+syAll]), '-', 'Color', [1 0 0], 'LineWidth', lwErr);
-plot(ax, calA.x(mxAll), calA.y(myAll), 'p', 'MarkerSize', 34, 'MarkerFaceColor', 'w', ...
-    'MarkerEdgeColor', [1 0 0], 'LineWidth', 3);
-% key in the top-left corner (where the original '(a)' label was masked)
-plot(ax, 370, 112, 'p', 'MarkerSize', 34, 'MarkerFaceColor', 'w', 'MarkerEdgeColor', [1 0 0], 'LineWidth', 3);
-text(ax, 430, 112, 'Present study', 'FontSize', 34, 'Color', [1 0 0], 'VerticalAlignment', 'middle', ...
-    'FontName', 'Helvetica');
-if checkCalib
-    plot(ax, calA.x([0.5 11]), calA.y([0.5 11]), 'c--');
-    plot(ax, calA.x([0.5 11]), calA.y(1.3)*[1 1], 'c--');
-end
-
-% ---------- (b) ----------
-Ib = readRGB(fullfile(cfg.figDir, 'BM2012_Fig3b_crop.png'));
-Ib(36:152, 320:476, :) = 255;     % mask the original '(b)' label (combined figure letters it D)
-ax = axes(fig, 'Position', [0.60 0.02 0.395 0.96]); hold(ax, 'on');
-image(ax, Ib, 'AlphaData', alphaImg);
-axis(ax, 'image', 'off'); set(ax, 'YDir', 'reverse');
-xOff = 2.2 + 0.14 * (0:nL-1);   % just right of the published d = 2 column
-for iL = 1:nL
-    [my, sy] = msem(bN(:, iL));
-    plot(ax, calB.x(xOff(iL))*[1 1], calB.y([my-sy my+sy]), '-', 'Color', colLoc(iL, :), 'LineWidth', lwErr);
-    plot(ax, calB.x(xOff(iL)), calB.y(my), 'o', 'MarkerSize', msDot, 'MarkerFaceColor', colLoc(iL, :), ...
-        'MarkerEdgeColor', 'w', 'LineWidth', 2.5);
-end
-if checkCalib
-    plot(ax, calB.x([-0.9 3.9]), calB.y(1.3)*[1 1], 'c--');
-    plot(ax, calB.x([0 1 2 3]), calB.y([1 1 1 1]), 'c+');
-end
-
-% no location key here: the colours are keyed in Figures/PLoS_Fig_PFslopes.png
-
-out = fullfile(cfg.figDir, 'PLoS_Fig_BM2012_Fig3overlay');
-if checkCalib, out = [out '_calibCheck']; end
-exportgraphics(fig, [out '.png'], 'Resolution', 200);
-close(fig);
-fprintf('Wrote %s.png\n', out);
-end
-
-% ---- PLoS_slope/Codes/PLoS_sim4_BM2012overlay.m ----
-function I = readRGB(f)
-% PNG crops may be indexed (palette) images; return truecolor uint8.
-[I, map] = imread(f);
-if ~isempty(map), I = im2uint8(ind2rgb(I, map)); end
-end
-
-% ---- PLoS_slope/Codes/PLoS_sim5_combine.m ----
-function PLoS_sim5_combine()
-%PLoS_sim5_combine  Stack the two PLoS figures into one three-panel figure.
-%   Top row:    Figures/PLoS_Fig_PFslopes.png           (A) psychometric functions, (B) slopes
-%   Bottom row: Figures/PLoS_Fig_BM2012_Fig3overlay.png, left panel only: (C) B&M Fig. 3a overlay, centred
-% The bottom panel keeps the scale it had when the whole overlay matched the
-% top width; panel letter C is added in the same style as A and B. Writes Figures/PLoS_Fig_combined.png.
-% Requires the outputs of PLoS_sim3_plotStats and PLoS_sim4_BM2012overlay.
-
-cfg = PLoS_settings();
-top = imread(fullfile(cfg.figDir, 'PLoS_Fig_PFslopes.png'));
-bot = imread(fullfile(cfg.figDir, 'PLoS_Fig_BM2012_Fig3overlay.png'));
-W = size(top, 2);
-sc = W / size(bot, 2);                       % same scale as when the whole overlay filled the width
-bot = bot(:, 1:round(0.595 * size(bot, 2)), :);   % keep panel (a) only (left axes of PLoS_sim4); drop (b)
-ink = find(any(any(bot < 250, 3), 1));           % trim white side margins so the panel centres exactly
-bot = bot(:, ink(1):ink(end), :);
-bot = imresize(bot, sc);
-pad = W - size(bot, 2); padL = floor(pad / 2);
-bot = [255 * ones(size(bot, 1), padL, 3, 'uint8'), bot, 255 * ones(size(bot, 1), pad - padL, 3, 'uint8')];
-gap = round(0.04 * W);                      % white space above the bottom row (room for C / D)
-I = [top; 255 * ones(gap, W, 3, 'uint8'); bot];
-H = size(I, 1);
-
-% Same on-screen width as the PFslopes figure (2500 px), so font size 53 matches A / B there.
-figW = 2500; figH = round(figW * H / W);
-fig = figure('Color', 'w', 'Position', [50 50 figW figH], 'Visible', 'off');
-ax = axes(fig, 'Position', [0 0 1 1]);
-image(ax, I); axis(ax, 'image', 'off');
-yLet = size(top, 1) + 0.15 * gap;           % letters sit in the gap, above the bottom row
-xC = padL;                                  % C at the left edge of the centred panel
-for p = {{xC, 'C'}}
-    text(ax, p{1}{1}, yLet, p{1}{2}, 'FontSize', 53, 'FontWeight', 'bold', 'FontName', 'Helvetica', ...
-        'Color', [.15 .15 .15], 'VerticalAlignment', 'top');
-end
-out = fullfile(cfg.figDir, 'PLoS_Fig_combined.png');
-exportgraphics(fig, out, 'Resolution', 200);
-close(fig);
-fprintf('Wrote %s\n', out);
 end
 
 % ---- PLoS_slope/Codes/fxn/plos_energy.m ----
