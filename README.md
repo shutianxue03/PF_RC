@@ -23,7 +23,7 @@ This document provides a single entry point for understanding how the pieces fit
 
 1. **Get the code:** clone or download this repo. It already contains the empty folders `Data/`, `Outputs/` and `Figures/`.
    ```bash
-   git clone https://github.com/shutianxue03/PF_RC.git
+   git clone https://github.com/CarrascoLab/PF_RC.git
    ```
 2. **Get the data:** download these three files from [Zenodo](https://zenodo.org/records/25076411) into `PF_RC/Data/`, and unzip the zip there:
 
