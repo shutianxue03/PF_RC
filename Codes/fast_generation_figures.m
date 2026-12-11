@@ -4,7 +4,7 @@
 %   bioRxiv: https://www.biorxiv.org/content/10.64898/2026.07.30.741910v1
 %
 % HOW TO RUN
-%   1. Download the saved outputs from Zenodo into PF_RC/Data (see README, "Data and saved outputs").
+%   1. Download the saved outputs from Zenodo into PF_RC/Data (see README, "Regenerate all manuscript figures").
 %   2. In MATLAB, open the folder PF_RC/Codes (the Setup section also cds there and adds it to the path).
 %   3. Run the "Setup" section (required), then either Run the whole script or Run Section on any
 %      single "Figure" section.
@@ -201,7 +201,7 @@ fprintf(' - Information Criterion to plot: %s\n\n', namesIC{iIC_plot});
 
 % Compiled data (not recompiled here)
 nameFile_compiledData = sprintf('%s.mat', nameFolder_Output_SaveCompile);
-% Saved outputs this script reads from PF_RC/Data (download from Zenodo; see README, "Data and saved outputs")
+% Saved outputs this script reads from PF_RC/Data (download from Zenodo; see README, "Regenerate all manuscript figures")
 need = {nameFile_compiledData, ...
     fullfile(nameFolder_Outputs, 'R_A1_Sim.mat'), ...
     fullfile(nameFolder_Outputs, 'R_A1_Sim_FigS6_paramCorr_summaryBars_permNull.mat'), ...
@@ -214,7 +214,7 @@ need = {nameFile_compiledData, ...
 isMissing = ~cellfun(@(f) exist(f, 'file') > 0, need);
 if any(isMissing)
     error(['Saved outputs not found:\n  %s\nDownload them from Zenodo into %s ' ...
-        '(see README, "Data and saved outputs").'], strjoin(need(isMissing), '\n  '), nameFolder_Data_fast);
+        '(see README, "Regenerate all manuscript figures").'], strjoin(need(isMissing), '\n  '), nameFolder_Data_fast);
 end
 fprintf('Setup done. Figures -> %s\n', nameFolder_Fig_Fast);
 
