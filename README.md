@@ -23,9 +23,9 @@ This GitHub repo holds the code (`Codes/`) and three empty folders: `Data/`, `Ou
 
 **To regenerate the figures**, save these three downloads in `PF_RC/Data/` (about 3.4 GB in all):
 
-- `PF_RC_Data_fastFigures.zip` (69 MB): unzip it into `PF_RC/Data/`, for example with
+- `Output_fastGeneration.zip` (69 MB): unzip it into `PF_RC/Data/`, for example with
   ```bash
-  unzip PF_RC_Data_fastFigures.zip -d PF_RC/Data
+  unzip Output_fastGeneration.zip -d PF_RC/Data
   ```
   It holds the saved bootstrap and permutation results (`cache/`), the saved correlation results, the saved results of the SI analyses (Fig S6–S9), and the location icons used by Fig S8–S9.
 - `n12_n1000.mat` (256 MB, the compiled human data): save it in `PF_RC/Data/NOM_Trialwise_n12/`.

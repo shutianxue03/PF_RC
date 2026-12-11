@@ -14,8 +14,9 @@
 *.autosave
 *.mex*
 
-# Ignore exported data and image files
+# Ignore exported data, archives and image files
 *.edf
+*.zip
 *.png
 *.jpg
 *.pdf
