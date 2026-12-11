@@ -25,7 +25,7 @@ This document provides a single entry point for understanding how the pieces fit
    ```bash
    git clone https://github.com/shutianxue03/PF_RC.git
    ```
-2. **Get the data:** download these three files from Zenodo (ZENODO_LINK) into `PF_RC/Data/`, and unzip the zip there:
+2. **Get the data:** download these three files from [Zenodo](https://zenodo.org/records/25076411) into `PF_RC/Data/`, and unzip the zip there:
 
    | File | Size |
    |---|---|
