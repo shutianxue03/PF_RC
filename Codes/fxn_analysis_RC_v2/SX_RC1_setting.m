@@ -338,36 +338,36 @@ namesFeature_axis_Tuning = {'Marginalized ORI weights (a.u.)', 'Marginalized SF 
 clear namesTunC_unit_perF
 namesTunC_unit_perF{1,1} = {'Gain (a.u.)', 'Sigma (deg)', 'baseline (a.u.)'};
 % namesTunC_unit_perF{1,2} = {'Pref ORI (deg)', 'amplitude (a.u.)', 'width (deg)', 'baseline (a.u.)'};
-namesTunC_unit_perF{1,2} = {'amplitude (a.u.)', 'width (º)', 'baseline (a.u.)'};
+namesTunC_unit_perF{1,2} = {'amplitude (a.u.)', 'bandwidth (º)', 'baseline (a.u.)'};
 
 namesTunC_unit_perF{2,1} = {'peak SF (cpd)', 'Gain (a.u.)', 'Sigma (cpd)', 'baseline (a.u.)'};
-namesTunC_unit_perF{2,2} = {'peak SF (cpd)', 'amplitude (a.u.)', 'width (octaves)', 'baseline (a.u.)'};
+namesTunC_unit_perF{2,2} = {'peak SF (cpd)', 'amplitude (a.u.)', 'bandwidth (octaves)', 'baseline (a.u.)'};
 
 namesTunC_unit_perF{3,1} = {'peak SF (cpd)', 'Gain (a.u.)', 'Sigma (cpd)', 'baseline (a.u.)', 'Truncation (a.u.)'};
-namesTunC_unit_perF{3,2} = {'peak SF (cpd)', 'amplitude (a.u.)', 'width (octaves)', 'baseline (a.u.)', 'Truncation (a.u.)'};
+namesTunC_unit_perF{3,2} = {'peak SF (cpd)', 'amplitude (a.u.)', 'bandwidth (octaves)', 'baseline (a.u.)', 'Truncation (a.u.)'};
 namesTunC_unit_perF{8,1} = {'Gain 1 (a.u.)', 'Gain 2 (a.u.)', 'Sigma 1 (deg)', 'ratio (a.u.)', 'baseline (a.u.)'};
-namesTunC_unit_perF{8,2} = {'Pref ORI (deg)', 'amplitude (a.u.)', 'trough ori (deg)', 'trough mag. (a.u.)', 'width (deg)', 'baseline (a.u.)'};
+namesTunC_unit_perF{8,2} = {'Pref ORI (deg)', 'amplitude (a.u.)', 'trough ori (deg)', 'trough mag. (a.u.)', 'bandwidth (deg)', 'baseline (a.u.)'};
 namesTunC_unit_perF{10,1} = {'Gain (a.u.)', 'kappa (a.u.)', 'baseline (a.u.)'};
-namesTunC_unit_perF{10,2} = {'amplitude (a.u.)', 'width (º)', 'baseline (a.u.)'};
+namesTunC_unit_perF{10,2} = {'amplitude (a.u.)', 'bandwidth (º)', 'baseline (a.u.)'};
 namesTunC_unit_perF{11,1} = {'peak ORI (deg)', 'Gain (a.u.)', 'Sigma (deg)', 'baseline (a.u.)'};
-namesTunC_unit_perF{11,2} = {'amplitude (a.u.)', 'width (º)', 'baseline (a.u.)'};
-namesTunC_unit_perF{12,2} = {'peak SF1 (cpd)', 'amplitude 1 (a.u.)', 'width 1 (octaves)', 'peak SF2 (cpd)', 'amplitude 2 (a.u.)', 'width 2 (octaves)'};
-namesTunC_unit_perF{13,2} = {'amplitude (a.u.)', 'trough ori (deg)', 'trough mag, (a.u.)', 'width (deg)', 'baseline (a.u.)'};
-namesTunC_unit_perF{14,2} = {'peak SF (cpd)', 'amplitude (a.u.)', 'width (octaves)', 'baseline (a.u.)'};
+namesTunC_unit_perF{11,2} = {'amplitude (a.u.)', 'bandwidth (º)', 'baseline (a.u.)'};
+namesTunC_unit_perF{12,2} = {'peak SF1 (cpd)', 'amplitude 1 (a.u.)', 'bandwidth 1 (octaves)', 'peak SF2 (cpd)', 'amplitude 2 (a.u.)', 'bandwidth 2 (octaves)'};
+namesTunC_unit_perF{13,2} = {'amplitude (a.u.)', 'trough ori (deg)', 'trough mag, (a.u.)', 'bandwidth (deg)', 'baseline (a.u.)'};
+namesTunC_unit_perF{14,2} = {'peak SF (cpd)', 'amplitude (a.u.)', 'bandwidth (octaves)', 'baseline (a.u.)'};
 
 namesTunC_noUnit{1,1} = {'Gain', 'Sigma', 'baseline'};
-namesTunC_noUnit{1,2} = {'amplitude', 'width', 'baseline'};
+namesTunC_noUnit{1,2} = {'amplitude', 'bandwidth', 'baseline'};
 namesTunC_noUnit{2,1} = {'peak SF', 'Gain', 'Sigma', 'baseline'};
-namesTunC_noUnit{2,2} = {'peak SF', 'amplitude', 'width', 'baseline'};
-namesTunC_noUnit{3,2} = {'peak SF', 'amplitude', 'width', 'baseline', 'Truncation'};
-namesTunC_noUnit{8,2} = {'Pref ORI', 'amplitude', 'trough ori', 'trough mag.', 'width', 'baseline'};
+namesTunC_noUnit{2,2} = {'peak SF', 'amplitude', 'bandwidth', 'baseline'};
+namesTunC_noUnit{3,2} = {'peak SF', 'amplitude', 'bandwidth', 'baseline', 'Truncation'};
+namesTunC_noUnit{8,2} = {'Pref ORI', 'amplitude', 'trough ori', 'trough mag.', 'bandwidth', 'baseline'};
 namesTunC_noUnit{10,1} = {'Gain', 'kappa', 'baseline'};
-namesTunC_noUnit{10,2} = {'amplitude', 'width', 'baseline'};
+namesTunC_noUnit{10,2} = {'amplitude', 'bandwidth', 'baseline'};
 namesTunC_noUnit{11,1} = {'peak ORI', 'Gain', 'Sigma', 'baseline'};
-namesTunC_noUnit{11,2} = {'amplitude', 'width', 'baseline'};
-namesTunC_noUnit{12,2} = {'peak SF1', 'amplitude 1', 'width 1', 'peak SF2', 'amplitude 2', 'width 2'};
-namesTunC_noUnit{13,2} = {'amplitude', 'trough ori', 'trough mag.', 'width', 'baseline'};
-namesTunC_noUnit{14,2} = {'peak SF', 'amplitude', 'width', 'baseline'};
+namesTunC_noUnit{11,2} = {'amplitude', 'bandwidth', 'baseline'};
+namesTunC_noUnit{12,2} = {'peak SF1', 'amplitude 1', 'bandwidth 1', 'peak SF2', 'amplitude 2', 'bandwidth 2'};
+namesTunC_noUnit{13,2} = {'amplitude', 'trough ori', 'trough mag.', 'bandwidth', 'baseline'};
+namesTunC_noUnit{14,2} = {'peak SF', 'amplitude', 'bandwidth', 'baseline'};
 
 
 % Colors

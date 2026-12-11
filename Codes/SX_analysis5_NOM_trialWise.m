@@ -34,8 +34,8 @@ iFamily_perF = [iFamily_ORI, iFamily_SF];
 namesTunC_SF_unit = namesTunC_unit_perF{iFamily_SF, 2};
 namesTunC_SF_noUnit = namesTunC_noUnit{iFamily_SF, 2};
 if iFamily_SF == 14
-    namesTunC_SF_unit = {'peak SF (cpd)', 'amplitude (a.u.)', 'width (octaves)', 'baseline (a.u.)'};
-    namesTunC_SF_noUnit = {'peak SF', 'amplitude', 'width', 'baseline'};
+    namesTunC_SF_unit = {'peak SF (cpd)', 'amplitude (a.u.)', 'bandwidth (octaves)', 'baseline (a.u.)'};
+    namesTunC_SF_noUnit = {'peak SF', 'amplitude', 'bandwidth', 'baseline'};
 end
 nTunC_SF = length(namesTunC_SF_unit);
 
