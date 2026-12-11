@@ -4,7 +4,8 @@
 %   bioRxiv: https://www.biorxiv.org/content/10.64898/2026.07.30.741910v1
 %
 % HOW TO RUN
-%   1. Download the saved outputs from Zenodo into PF_RC/Data (see README, "Regenerate all manuscript figures").
+%   1. Download the three Zenodo files into PF_RC/Data and unzip Output_fastGeneration.zip there
+%      (see README, "Regenerate all manuscript figures").
 %   2. In MATLAB, open the folder PF_RC/Codes (the Setup section also cds there and adds it to the path).
 %   3. Run the "Setup" section (required), then either Run the whole script or Run Section on any
 %      single "Figure" section.
@@ -26,7 +27,7 @@
 %   Codes/README_empirical_analysis.md and Codes/README_model_simulation.md.
 %
 % INPUTS (in PF_RC/Data, downloaded from Zenodo)
-%   NOM_Trialwise_n12/n12_n1000.mat    compiled human data (from SX_analysis5_NOM_trialWise.m)
+%   n12_n1000.mat                      compiled human data (from SX_analysis5_NOM_trialWise.m)
 %   NOM_Trialwise_n12/Corr/            correlation outputs read by Fig 5, 7, 9 (rewritten by Fig 6, 8, 9)
 %   cache/                             saved bootstrap/permutation results (written by fxn_statsCache)
 %   R_A1_Sim.mat, R_A1_Sim_FigS6_paramCorr_summaryBars_permNull.mat
@@ -179,12 +180,11 @@ nameFolder_Fig_Fast = fullfile(nameFolder_Figures, 'FastGeneration');
 if ~exist(nameFolder_Fig_Fast, 'dir'), mkdir(nameFolder_Fig_Fast), end
 nameFolder_Fig_work = fullfile(tempdir, 'PF_RC_FastGeneration_work');
 
-% Define folder to save outputs
+% Saved correlation outputs (Data/NOM_Trialwise_n12/Corr, unzipped from Output_fastGeneration.zip)
 nameFolder_Outputs_NOM_Trialwise = sprintf('%s/NOM_Trialwise_n%d', nameFolder_Outputs, nSubj);
-if isempty(dir(nameFolder_Outputs_NOM_Trialwise)), mkdir(nameFolder_Outputs_NOM_Trialwise), end
 
-% Define where to save the compiled data
-nameFolder_Output_SaveCompile = sprintf('%s/n%d_n%d', nameFolder_Outputs_NOM_Trialwise, nSubj, nIterxJob);
+% Compiled human data: Data/n12_n1000.mat (downloaded straight into Data/; no subfolder needed)
+nameFolder_Output_SaveCompile = sprintf('%s/n%d_n%d', nameFolder_Outputs, nSubj, nIterxJob);
 
 % Print a header to summarize the setting
 fprintf('NOM trial-wise analysis settings:\n')

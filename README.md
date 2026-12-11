@@ -21,23 +21,24 @@ This document provides a single entry point for understanding how the pieces fit
 
 [`Codes/fast_generation_figures.m`](Codes/fast_generation_figures.m) redraws every data figure (Fig 3–9, Fig S1–S9) from saved results, in about 3 minutes.
 
-1. **Download** three files from Zenodo (ZENODO_LINK) into `PF_RC/Data/`, then place them:
+1. **Get the code:** clone or download this repo. It already contains the empty folders `Data/`, `Outputs/` and `Figures/`.
+   ```bash
+   git clone https://github.com/shutianxue03/PF_RC.git
+   ```
+2. **Get the data:** download these three files from Zenodo (ZENODO_LINK) into `PF_RC/Data/`, and unzip the zip there:
 
-   | File | Size | Where it goes |
-   |---|---|---|
-   | `Output_fastGeneration.zip` | 69 MB | unzip into `PF_RC/Data/` |
-   | `n12_n1000.mat` | 256 MB | `PF_RC/Data/NOM_Trialwise_n12/` |
-   | `R_A1_Sim.mat` | 3.1 GB | `PF_RC/Data/` |
+   | File | Size |
+   |---|---|
+   | `Output_fastGeneration.zip` | 69 MB |
+   | `n12_n1000.mat` | 256 MB |
+   | `R_A1_Sim.mat` | 3.1 GB |
 
    ```bash
-   cd PF_RC/Data
-   unzip Output_fastGeneration.zip
-   mkdir -p NOM_Trialwise_n12 && mv n12_n1000.mat NOM_Trialwise_n12/
+   cd PF_RC/Data && unzip Output_fastGeneration.zip
    ```
-
-2. **Open MATLAB** in `PF_RC/Codes`.
-3. **Run** `fast_generation_figures`. The Setup section runs first and lists any missing file; afterwards you can rerun any single Figure section with Run Section.
-4. **Find the figures** in `PF_RC/Figures/FastGeneration/`, one PNG per panel (for example `Fig3A-left.png`, `FigS7.png`).
+3. **Open MATLAB** in `PF_RC/Codes`.
+4. **Run** `fast_generation_figures`. The Setup section runs first and lists any missing file; afterwards you can rerun any single Figure section with Run Section.
+5. **Find the figures** in `PF_RC/Figures/FastGeneration/`, one PNG per panel (for example `Fig3A-left.png`, `FigS7.png`).
 
 ---
 
